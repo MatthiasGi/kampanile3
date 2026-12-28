@@ -1,0 +1,27 @@
+/* App specific styles. The shared look lives in theme.css, a copy that must not
+   be edited here (see README). */
+:root {
+  --akzent-hell: #85520a;
+  --akzent-dunkel: #e6b566;
+  --breite: 72rem;
+}
+
+/* User menu in the coloured header */
+.app-kopf .btn {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgb(255 255 255 / 15%);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: rgb(255 255 255 / 25%);
+}
+
+@media (max-width: 575.98px) {
+  .app-kopf nav { order: 1; }
+}
+
+/* Add or edit button: next to the title if there is room, below it otherwise */
+.page-action { margin-bottom: 1rem; text-align: right; }
+@media (min-width: 768px) {
+  .page-action { margin: 0; position: relative; }
+  .page-action .btn { bottom: 1rem; position: absolute; right: 0; }
+}

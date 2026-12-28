@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>bell-outline</title><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6.75 -6.75 37.5 37.5" color="#fff">
+  <!-- Füllung wie akzent-hell im Stylesheet; id und currentColor braucht die Kopfzeile -->
+  <rect x="-6.75" y="-6.75" width="37.5" height="37.5" fill="#85520a"/>
+  <g id="glyphe" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <path d="M12 1.500 6 8v14h12V8zM6 18h12"/>
+    <path d="M12 8.500a2.500 2.500 0 0 0-2.500 2.500v2.500l-1 1V15.500h7v-1l-1-1V11a2.500 2.500 0 0 0-2.500-2.500z" fill="currentColor" stroke="none"/>
+  </g>
+</svg>

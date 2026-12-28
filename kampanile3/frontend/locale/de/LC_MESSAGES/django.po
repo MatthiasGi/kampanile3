@@ -42,6 +42,10 @@ msgstr "Stücke"
 msgid "GPIO-Inputs"
 msgstr "GPIO-Eingänge"
 
+#: frontend/templates/frontend/base.html
+msgid "Back"
+msgstr "Zurück"
+
 #: frontend/templates/frontend/base.html:60
 msgid "Change password"
 msgstr "Passwort ändern"

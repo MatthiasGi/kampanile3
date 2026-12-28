@@ -1,0 +1,163 @@
+/* Designsprache 1.1.0: Theme für Bootstrap 5
+   Kopie. Das Original und alle Regeln liegen im Skill „designsprache“, daher nicht je App ändern.
+   Die App setzt in app.css nur --akzent-hell, --akzent-dunkel und bei Bedarf --breite. */
+
+:root {
+  color-scheme: light;
+
+  /* Akzent: -hell auch für Kopfzeile und App-Icon (immer mit Weiß), -dunkel für den Dunkelmodus */
+  --akzent-hell: #3f4c5c;
+  --akzent-dunkel: #a9bccf;
+  --akzent: light-dark(var(--akzent-hell), var(--akzent-dunkel));
+  --auf-akzent: light-dark(#fff, #17171a);
+  --akzent-hover: color-mix(in srgb, var(--akzent) 86%, light-dark(#000, #fff));
+
+  --breite: 60rem;
+
+  --flaeche: light-dark(#fff, #242428);
+  --feld: light-dark(#fff, #17171a);
+  --gefahr: light-dark(#b02a37, #f08c96);
+  --schrift-titel: "Iowan Old Style", ui-serif, "New York", Georgia, serif;
+
+  --bs-font-sans-serif: system-ui, sans-serif;
+  --bs-body-bg: light-dark(color-mix(in srgb, var(--akzent-hell) 4%, #f6f6f7), #17171a);
+  --bs-body-color: light-dark(#1d1d1f, #f0f0f2);
+  --bs-secondary-color: light-dark(#57534f, #b3ada7);
+  --bs-border-color: light-dark(#d5d5da, #3f3f46);
+  --bs-code-color: var(--bs-body-color);
+  --bs-border-radius: 5px;
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius-lg: 6px;
+  --bs-primary: var(--akzent);
+  --bs-primary-text-emphasis: var(--bs-body-color);
+  --bs-primary-bg-subtle: color-mix(in srgb, var(--akzent) 9%, var(--bs-body-bg));
+  --bs-primary-border-subtle: transparent;
+  --bs-link-color: var(--akzent);
+  --bs-link-hover-color: var(--akzent-hover);
+}
+
+/* Bootstrap setzt color-scheme im Dunkelmodus auf demselben Element. */
+:root[data-bs-theme="dark"] { color-scheme: dark; }
+
+/* ---------- Grundlagen ---------- */
+a { color: var(--akzent); }
+a:hover { color: var(--akzent-hover); }
+.container { max-width: var(--breite); }
+h1, .h1 { font-family: var(--schrift-titel); font-size: 2rem; font-weight: 500; margin-bottom: 1.125rem; }
+h2, .h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; margin: 1.625rem 0 0.5rem; }
+:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+
+/* Bootstrap leitet diese Klassen von festen RGB-Werten ab. */
+.text-primary { color: var(--akzent) !important; }
+.text-secondary { color: var(--bs-secondary-color) !important; }
+.link-secondary { color: var(--bs-secondary-color) !important; }
+.bg-primary { background-color: var(--akzent) !important; }
+.border-primary { border-color: var(--akzent) !important; }
+.text-bg-primary { background-color: var(--akzent) !important; color: var(--auf-akzent) !important; }
+
+/* Material Design Icons aus vendor/mdi/mdi.svg */
+.icon { fill: currentColor; flex: none; height: 1.35em; width: 1.35em; vertical-align: -0.3em; }
+
+/* Material Design Icons als Schrift, wo eine App sie über npm lädt */
+.btn .mdi, .app-kopf .mdi { font-size: 1.25em; line-height: 1; }
+
+/* ---------- Kopfzeile ---------- */
+.app-kopf { background: var(--akzent-hell); color: #fff; margin-bottom: 1.75rem; }
+.app-kopf > .container { align-items: center; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding-block: 0.625rem; }
+.app-kopf a { align-items: center; color: inherit; display: flex; gap: 0.4rem; min-height: 44px; text-decoration: none; }
+.app-kopf :focus-visible { outline-color: #fff; }
+.app-marke { font: 500 1.375rem/1.15 var(--schrift-titel); margin-right: auto; }
+.app-icon { background: #fff; border-radius: 5px; color: var(--akzent-hell); height: 2rem; margin-right: 0.25rem; width: 2rem; }
+.app-kopf nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.app-kopf nav a { border-radius: 5px; padding: 0 0.75rem; }
+.app-kopf nav a:hover { background: rgb(255 255 255 / 15%); }
+.app-kopf nav a[aria-current] { background: #fff; color: var(--akzent-hell); font-weight: 600; }
+@media (max-width: 575.98px) {
+  .app-kopf nav { width: 100%; }
+  .app-kopf nav .icon { display: none; }
+}
+
+/* ---------- Flächen ---------- */
+.card { --bs-card-bg: var(--flaeche); --bs-card-border-width: 0; --bs-card-border-radius: 6px; --bs-card-inner-border-radius: 6px; }
+.card-body > :first-child, .modal-title { margin-top: 0; }
+.table { --bs-table-bg: transparent; }
+.card .table > tbody > tr:last-child > * { border-bottom: 0; }
+.list-group { --bs-list-group-bg: var(--flaeche); --bs-list-group-active-bg: var(--akzent); --bs-list-group-active-border-color: var(--akzent); --bs-list-group-active-color: var(--auf-akzent); }
+.dropdown-menu { --bs-dropdown-bg: var(--flaeche); --bs-dropdown-link-active-bg: var(--akzent); --bs-dropdown-link-active-color: var(--auf-akzent); }
+.modal { --bs-modal-bg: var(--flaeche); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--akzent); --bs-nav-pills-link-active-color: var(--auf-akzent); }
+.pagination { --bs-pagination-bg: var(--flaeche); --bs-pagination-active-bg: var(--akzent); --bs-pagination-active-border-color: var(--akzent); --bs-pagination-active-color: var(--auf-akzent); }
+.progress, .progress-stacked { --bs-progress-bar-bg: var(--akzent); --bs-progress-bar-color: var(--auf-akzent); }
+
+/* Große Zahl mit Beschriftung vor einem Listeneintrag */
+.app-zahl { flex: none; line-height: 1.05; text-align: center; width: 4.5rem; }
+.app-zahl b { color: var(--akzent); display: block; font-size: 1.625rem; }
+.app-zahl small { color: var(--bs-secondary-color); }
+
+/* ---------- Knöpfe ---------- */
+.btn { --bs-btn-font-weight: 600; --bs-btn-padding-x: 1.05rem; align-items: center; display: inline-flex; gap: 0.45rem; justify-content: center; min-height: 44px; }
+.btn-sm, .btn-group-sm > .btn { --bs-btn-padding-x: 0.65rem; }
+.btn:focus-visible { box-shadow: none; outline: 3px solid var(--akzent); outline-offset: 2px; }
+.btn-primary {
+  --bs-btn-bg: var(--akzent); --bs-btn-border-color: var(--akzent); --bs-btn-color: var(--auf-akzent);
+  --bs-btn-hover-bg: var(--akzent-hover); --bs-btn-hover-border-color: var(--akzent-hover); --bs-btn-hover-color: var(--auf-akzent);
+  --bs-btn-active-bg: var(--akzent-hover); --bs-btn-active-border-color: var(--akzent-hover); --bs-btn-active-color: var(--auf-akzent);
+  --bs-btn-disabled-bg: var(--akzent); --bs-btn-disabled-border-color: var(--akzent); --bs-btn-disabled-color: var(--auf-akzent);
+}
+.btn-outline-primary, .btn-outline-danger {
+  --ton: var(--akzent);
+  --bs-btn-border-color: var(--ton); --bs-btn-color: var(--ton);
+  --bs-btn-hover-bg: var(--ton); --bs-btn-hover-border-color: var(--ton); --bs-btn-hover-color: var(--auf-akzent);
+  --bs-btn-active-bg: var(--ton); --bs-btn-active-border-color: var(--ton); --bs-btn-active-color: var(--auf-akzent);
+  --bs-btn-disabled-border-color: var(--ton); --bs-btn-disabled-color: var(--ton);
+}
+.btn-outline-danger { --ton: var(--gefahr); }
+.btn-outline-secondary {
+  --bs-btn-border-color: var(--bs-border-color); --bs-btn-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-border-color); --bs-btn-hover-border-color: var(--bs-border-color); --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-active-bg: var(--bs-border-color); --bs-btn-active-border-color: var(--bs-border-color); --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-disabled-border-color: var(--bs-border-color); --bs-btn-disabled-color: var(--bs-secondary-color);
+}
+
+/* ---------- Formulare ---------- */
+/* 16px: Sonst zoomt das iPhone beim Antippen hinein. */
+.form-control, .form-select { background-color: var(--feld); font-size: 1rem; min-height: 44px; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  background-color: var(--feld); border-color: var(--akzent); box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--akzent) 35%, transparent);
+}
+.form-check { align-items: center; display: flex; flex-wrap: wrap; gap: 0 0.6rem; min-height: 44px; margin: 0; padding: 0; }
+.form-check .form-check-input { flex: none; float: none; margin: 0; }
+.form-check-input { background-color: var(--feld); border-color: var(--bs-secondary-color); }
+.form-check-input:checked, .form-check-input:indeterminate { background-color: var(--akzent); border-color: var(--akzent); }
+.form-check .form-text { flex-basis: 100%; margin-top: 0; }
+.form-range::-webkit-slider-thumb { background-color: var(--akzent) !important; }
+.form-range::-moz-range-thumb { background-color: var(--akzent) !important; }
+.form-switch .form-check-input { background-size: 1.4em 100%; height: 1.4em; width: 2.6em; }
+.invalid-feedback, .errorlist { color: var(--gefahr); }
+.errorlist { font-size: 0.875rem; list-style: none; margin: 0.25rem 0 0; padding: 0; }
+/* Django setzt aria-invalid selbst. */
+.form-control.is-invalid, .form-select.is-invalid, .form-control[aria-invalid="true"], .form-select[aria-invalid="true"] { border-color: var(--gefahr); }
+
+/* ---------- Icons ohne eingebettete Bilder ---------- */
+/* Bootstrap bettet Icons als data-Adressen ein, das verbietet die CSP (img-src 'self'). */
+.form-select, [data-bs-theme="dark"] .form-select { background-image: url("chevron.svg"); }
+.accordion-button::after, .accordion-button:not(.collapsed)::after, [data-bs-theme="dark"] .accordion-button::after { background-image: url("chevron.svg"); }
+.form-check-input:checked[type="checkbox"] { background-image: url("check.svg"); }
+[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] { background-image: url("check-dunkel.svg"); }
+.form-check-input:checked[type="radio"] { background-image: radial-gradient(circle, var(--auf-akzent) 35%, transparent 38%); }
+.form-check-input[type="checkbox"]:indeterminate { background-image: linear-gradient(var(--auf-akzent), var(--auf-akzent)); background-size: 60% 15%; }
+.form-switch .form-check-input, .form-switch .form-check-input:focus,
+[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked):not(:focus) { background-image: radial-gradient(circle closest-side, var(--bs-secondary-color) 72%, transparent 78%); }
+.form-switch .form-check-input:checked[type="checkbox"],
+[data-bs-theme="dark"] .form-switch .form-check-input:checked[type="checkbox"] { background-image: radial-gradient(circle closest-side, var(--auf-akzent) 72%, transparent 78%); }
+.form-control.is-valid, .form-control.is-invalid, .was-validated .form-control:valid, .was-validated .form-control:invalid { background-image: none; padding-right: 0.75rem; }
+.btn-close { color: inherit; background: currentColor; -webkit-mask: url("close.svg") center / 1em no-repeat; mask: url("close.svg") center / 1em no-repeat; filter: none; }
+
+/* ---------- Über diese App ---------- */
+.app-ueber { align-items: center; display: flex; gap: 0.875rem; }
+.app-ueber img { border-radius: 6px; height: 3.25rem; width: 3.25rem; }
+.app-ueber b, .app-ueber small { display: block; }
+.app-ueber small { color: var(--bs-secondary-color); }
+
+/* ---------- Fuß ---------- */
+.app-fuss { color: var(--bs-secondary-color); font-size: 0.875rem; margin-top: 3rem; padding-bottom: 1.5rem; }

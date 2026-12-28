@@ -1,4 +1,32 @@
+import subprocess
+from functools import cache
+from importlib.metadata import PackageNotFoundError, version
+
 from django.conf import settings
+
+
+@cache
+def _app_version():
+    """Date and hash of the deployed commit, else the package version."""
+    try:
+        return subprocess.run(
+            ["git", "show", "-s", "--format=%cs-%h"],
+            cwd=settings.BASE_DIR,
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        return version("kampanile3")
+    except PackageNotFoundError:
+        return "unknown"
+
+
+def app_version(request):
+    return {"app_version": _app_version()}
 
 
 def modules(request):

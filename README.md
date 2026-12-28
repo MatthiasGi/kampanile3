@@ -40,6 +40,15 @@ Then adjust `kampanile3/settings/local.py` to your needs and run the server:
 python manage.py runserver 0.0.0.0:8000
 ```
 
+### User interface
+
+Use Bootstrap classes first and put custom styles into
+`kampanile3/frontend/static/frontend/app.css`, based on the variables in
+`theme.css`. The files `theme.css`, `theme.js` and the icons next to them are
+copies of a shared design and must not be edited here. Icons are taken from
+[Material Design Icons](https://pictogrammers.com/library/mdi/) only. The
+version stays visible in the footer.
+
 ## Production
 
 For production, we assume a Nginx reverse proxy in front of Gunicorn. The Nginx

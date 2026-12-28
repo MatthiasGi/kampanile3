@@ -7,53 +7,47 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Kampanile{% endblock %}</title>
-    <link rel="icon" href="{% static "favicon.svg" %}">
+    <link rel="icon" type="image/svg+xml" href="{% static "favicon.svg" %}">
+    <link rel="apple-touch-icon" href="{% static "frontend/apple-touch-icon.png" %}">
 
+    <script src="{% static "frontend/theme.js" %}"></script>
     <link rel="stylesheet" href="{% static "bootstrap/dist/css/bootstrap.min.css" %}">
     <link rel="stylesheet" href="{% static "@mdi/font/css/materialdesignicons.min.css" %}">
+    <link rel="stylesheet" href="{% static "frontend/theme.css" %}">
+    <link rel="stylesheet" href="{% static "frontend/app.css" %}">
     {% block extra_head %}{% endblock %}
   </head>
 
   <body>
-    <nav class="navbar navbar-dark bg-dark navbar-expand-lg">
-      <div class="container-md">
-        <a class="navbar-brand" href="{% url "frontend:index" %}"><i class="mdi mdi-bell-outline"></i> Kampanile</a>
+    <header class="app-kopf">
+      <div class="container">
+        <a class="app-marke" href="{% url "frontend:index" %}">
+          <svg class="app-icon" viewBox="-6.75 -6.75 37.5 37.5" aria-hidden="true"><use href="{% static "favicon.svg" %}#glyphe"/></svg>
+          Kampanile
+        </a>
         {% if user.is_authenticated %}
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav">
-              <li class="nav-item">
-                <a class="nav-link{% if app_name == "carillon:carillons" %} active{% endif %}" href="{% url 'carillon:carillons:list' %}">
-                  {% trans "Carillons" %}
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link{% if app_name == "carillon:strikers" %} active{% endif %}" href="{% url 'carillon:strikers:list' %}">
-                  {% trans "Strikers" %}
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link{% if app_name == "carillon:songs" %} active{% endif %}" href="{% url 'carillon:songs:list' %}">
-                  {% trans "Songs" %}
-                </a>
-              </li>
-              {% if GPIO_ENABLED %}
-                <li class="nav-item">
-                  <a class="nav-link{% if app_name == "gpio:inputs" %} active{% endif %}" href="{% url 'gpio:inputs:list' %}">
-                    {% trans "GPIO-Inputs" %}
-                  </a>
-                </li>
-              {% endif %}
-            </ul>
-          </div>
+          <nav aria-label="Navigation">
+            <a href="{% url 'carillon:carillons:list' %}"{% if app_name == "carillon:carillons" %} aria-current="page"{% endif %}>
+              {% trans "Carillons" %}
+            </a>
+            <a href="{% url 'carillon:strikers:list' %}"{% if app_name == "carillon:strikers" %} aria-current="page"{% endif %}>
+              {% trans "Strikers" %}
+            </a>
+            <a href="{% url 'carillon:songs:list' %}"{% if app_name == "carillon:songs" %} aria-current="page"{% endif %}>
+              {% trans "Songs" %}
+            </a>
+            {% if GPIO_ENABLED %}
+              <a href="{% url 'gpio:inputs:list' %}"{% if app_name == "gpio:inputs" %} aria-current="page"{% endif %}>
+                {% trans "GPIO-Inputs" %}
+              </a>
+            {% endif %}
+          </nav>
           <div class="dropdown">
-            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
               <span class="mdi mdi-account-outline"></span>
               {{ user.username }}
             </button>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+            <ul class="dropdown-menu dropdown-menu-end">
               <li>
                 <a class="dropdown-item" href="{% url 'password_change' %}">
                   <span class="mdi mdi-lock"></span>
@@ -82,13 +76,13 @@
           </div>
         {% endif %}
       </div>
-    </nav>
+    </header>
 
-    <div class="container-md py-3">
+    <main class="container">
       {% block header %}
         <h1>
           {% if back_link %}
-            <a href="{{ back_link }}" class="btn btn-outline-secondary me-2 rounded-circle">
+            <a href="{{ back_link }}" class="btn btn-outline-secondary me-2" aria-label="{% trans "Back" %}">
               <span class="mdi mdi-arrow-left"></span>
             </a>
           {% endif %}
@@ -97,7 +91,9 @@
         <p class="lead">{% block subtitle %}{{ subtitle }}{% endblock %}</p>
       {% endblock %}
       {% block content %}{% endblock %}
-    </div>
+    </main>
+
+    <footer class="container app-fuss">Version {{ app_version }}</footer>
 
     <script src="{% static "bootstrap/dist/js/bootstrap.bundle.min.js" %}"></script>
     <script>
