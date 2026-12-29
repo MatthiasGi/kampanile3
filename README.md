@@ -46,7 +46,7 @@ python manage.py runserver 0.0.0.0:8000
 ```
 
 Without an MQTT broker, the server logs a `ConnectionRefusedError` on startup
-but keeps running. Keep `MQTT_HOST` set nevertheless, as the tests need it.
+but keeps running. Set `MQTT_HOST = None` to disable MQTT.
 
 ### User interface
 

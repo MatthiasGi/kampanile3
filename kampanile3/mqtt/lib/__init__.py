@@ -5,20 +5,20 @@ from .jukebox import Jukebox
 from .module import Module
 from .state_sensors import StateSensors
 
-mqtt_settings = Settings.MQTT(
-    host=settings.MQTT_HOST,
-    port=settings.MQTT_PORT,
-    username=settings.MQTT_USERNAME,
-    password=settings.MQTT_PASSWORD,
-)
-
-device_info = DeviceInfo(
-    name=settings.MQTT_DEVICE_NAME,
-    identifiers=settings.MQTT_DEVICE_IDENTIFIERS,
-)
-
 
 def init_mqtt():
+    mqtt_settings = Settings.MQTT(
+        host=settings.MQTT_HOST,
+        port=settings.MQTT_PORT,
+        username=settings.MQTT_USERNAME,
+        password=settings.MQTT_PASSWORD,
+    )
+
+    device_info = DeviceInfo(
+        name=settings.MQTT_DEVICE_NAME,
+        identifiers=settings.MQTT_DEVICE_IDENTIFIERS,
+    )
+
     # Binary sensor to show whether the carillon is currently playing
     StateSensors(device_info, mqtt_settings)
 
@@ -33,8 +33,6 @@ def init_mqtt():
 
 
 __all__ = [
-    "mqtt_settings",
-    "device_info",
     "Jukebox",
     "Module",
     "StateSensors",

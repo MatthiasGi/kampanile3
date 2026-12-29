@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-27 19:26+0100\n"
+"POT-Creation-Date: 2026-12-29 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,7 +50,7 @@ msgstr "Pull-Up-Widerstand"
 msgid "Pull-down resistor"
 msgstr "Pull-Down-Widerstand"
 
-#: gpio/models.py:31 gpio/templates/gpio/input_list.html:14
+#: gpio/models.py:31 gpio/templates/gpio/input_list.html:16
 msgid "Name"
 msgstr "Name"
 
@@ -60,7 +60,7 @@ msgstr "I/O-Pin"
 
 #: gpio/models.py:45 gpio/templates/gpio/input_detail.html:20
 #: gpio/templates/gpio/input_detail.html:23
-#: gpio/templates/gpio/input_list.html:29
+#: gpio/templates/gpio/input_list.html:31
 msgid "Active"
 msgstr "Aktiv"
 
@@ -106,12 +106,12 @@ msgstr ""
 "Zeit nach einem Auslöser, während der keine neuen Auslöser akzeptiert werden."
 
 #: gpio/models.py:89 gpio/templates/gpio/input_detail.html:37
-#: gpio/templates/gpio/input_list.html:19
+#: gpio/templates/gpio/input_list.html:21
 msgid "Striker"
 msgstr "Schlagwerk"
 
 #: gpio/models.py:100 gpio/templates/gpio/input_detail.html:48
-#: gpio/templates/gpio/input_list.html:20
+#: gpio/templates/gpio/input_list.html:22
 msgid "Behaviour"
 msgstr "Verhalten"
 
@@ -132,7 +132,7 @@ msgid "Update input"
 msgstr "Eingang bearbeiten"
 
 #: gpio/templates/gpio/input_detail.html:9
-#: gpio/templates/gpio/input_list.html:15
+#: gpio/templates/gpio/input_list.html:17
 msgid "Pin"
 msgstr "Pin"
 
@@ -141,7 +141,7 @@ msgid "This input is not connected to a pin."
 msgstr "Dieser Eingang ist mit keinem Pin verbunden."
 
 #: gpio/templates/gpio/input_detail.html:25
-#: gpio/templates/gpio/input_list.html:31
+#: gpio/templates/gpio/input_list.html:33
 msgid "Inactive"
 msgstr "Inaktiv"
 
@@ -153,15 +153,15 @@ msgstr "Dieser Eingang ist mit keinem Schlagwerk verbunden."
 msgid "Add input"
 msgstr "Eingang hinzufügen"
 
-#: gpio/templates/gpio/input_list.html:12
+#: gpio/templates/gpio/input_list.html:14
 msgid "Input active?"
 msgstr "Eingang aktiv?"
 
-#: gpio/templates/gpio/input_list.html:17
+#: gpio/templates/gpio/input_list.html:19
 msgid "Pull resistor?"
 msgstr "Pull-Widerstand?"
 
-#: gpio/templates/gpio/input_list.html:57
+#: gpio/templates/gpio/input_list.html:59
 msgid "No striker assigned"
 msgstr "Kein Schlagwerk zugewiesen"
 
