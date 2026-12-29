@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:56+0100\n"
+"POT-Creation-Date: 2026-12-29 17:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -684,31 +684,31 @@ msgstr "Ein Schlagwerk als Container für Regeln hinzufügen."
 msgid "Delete striker"
 msgstr "Schlagwerk löschen"
 
-#: carillon/views/striker.py:86
+#: carillon/views/striker.py:85
 #, python-format
 msgid "Are you sure you want to delete the striker \"%(name)s\"?"
 msgstr "Sind Sie sicher, dass Sie das Schlagwerk „%(name)s“ löschen möchten?"
 
-#: carillon/views/striker.py:133
+#: carillon/views/striker.py:131
 msgid "Create rule"
 msgstr "Regel erstellen"
 
-#: carillon/views/striker.py:135
+#: carillon/views/striker.py:133
 #, python-format
 msgid "Add a rule for automatically playing songs on striker \"%(name)s\"."
 msgstr ""
 "Eine Regel zum automatischen Abspielen von Stücken auf Schlagwerk „%(name)s“ "
 "hinzufügen."
 
-#: carillon/views/striker.py:153
+#: carillon/views/striker.py:151
 msgid "Update a rule"
 msgstr "Regel bearbeiten"
 
-#: carillon/views/striker.py:172
+#: carillon/views/striker.py:170
 msgid "Delete rule"
 msgstr "Regel löschen"
 
-#: carillon/views/striker.py:173
+#: carillon/views/striker.py:171
 #, python-format
 msgid "Are you sure you want to delete the rule \"%(name)s\"?"
 msgstr "Sind Sie sicher, dass Sie die Regel „%(name)s“ löschen möchten?"

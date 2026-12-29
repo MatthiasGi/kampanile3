@@ -82,10 +82,8 @@ class StrikerDeleteView(LoginRequiredMixin, DeleteView):
             {
                 "back_link": reverse("carillon:strikers:list"),
                 "title": _("Delete striker"),
-                "subtitle": _(
-                    'Are you sure you want to delete the striker "%(name)s"?'
-                    % {"name": self.object.name}
-                ),
+                "subtitle": _('Are you sure you want to delete the striker "%(name)s"?')
+                % {"name": self.object.name},
             }
         )
         return context
