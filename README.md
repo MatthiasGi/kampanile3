@@ -10,28 +10,33 @@ subdirectory.
 
 ## Development
 
+The tools are managed by [mise](https://mise.jdx.dev), which also creates and
+activates the virtual environment. Compiling the translations requires
+`gettext`.
+
+Loading the sample data requires a MIDI output. On macOS, enable the IAC driver
+in the MIDI Studio of the Audio MIDI Setup.
+
 To start development, run the following commands:
 
 ```bash
 git clone git@github.com:MatthiasGi/kampanile3.git
 cd kampanile3
 
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .[development]
+mise trust
+mise install
+uv pip install -e ".[development]"
 
-pre-commit install
+prek install
 
 cd kampanile3
+cp kampanile3/settings/local.example.py kampanile3/settings/local.py
+
+npm install
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py loaddata sample
-
-npm install
-python manage.py collectstatic --noinput
 python manage.py compilemessages
-
-cp kampanile3/settings/local.example.py kampanile3/settings/local.py
 ```
 
 Then adjust `kampanile3/settings/local.py` to your needs and run the server:
@@ -39,6 +44,18 @@ Then adjust `kampanile3/settings/local.py` to your needs and run the server:
 ```bash
 python manage.py runserver 0.0.0.0:8000
 ```
+
+Without an MQTT broker, the server logs a `ConnectionRefusedError` on startup
+but keeps running. Set `MQTT_HOST = None` to disable MQTT.
+
+### User interface
+
+Use Bootstrap classes first and put custom styles into
+`kampanile3/frontend/static/frontend/app.css`, based on the variables in
+`theme.css`. The files `theme.css`, `theme.js` and the icons next to them are
+copies of a shared design and must not be edited here. Icons are taken from
+[Material Design Icons](https://pictogrammers.com/library/mdi/) only. The
+version stays visible in the footer.
 
 ## Production
 

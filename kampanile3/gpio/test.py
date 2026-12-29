@@ -1,6 +1,6 @@
 from django.db import IntegrityError
 from django.test import TestCase
-from django.test.utils import skipIf
+from django.test.utils import skipUnless
 
 from .models import Input
 
@@ -17,7 +17,7 @@ def _check_inputs():
 
 
 class InputTestCase(TestCase):
-    @skipIf(_check_inputs, "No board detected")
+    @skipUnless(_check_inputs(), "No board detected")
     def test_unique_pin(self):
         Input.objects.create(name="Input 1", pin="D1", active=True)
         # Inactive inputs can share pins

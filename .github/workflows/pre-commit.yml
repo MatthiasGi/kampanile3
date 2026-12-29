@@ -27,4 +27,8 @@ jobs:
           pip install -e .[development]
       - name: Run Tests
         run: |
-          SKIP=django-test pre-commit run --all-files
+          prek run --all-files
+        env:
+          # Tests run in their own workflow, the other two only make sense
+          # locally.
+          SKIP: django-test,check-untracked-migrations,pre-commit-update

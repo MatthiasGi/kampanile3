@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-22 16:24+0100\n"
+"POT-Creation-Date: 2026-12-29 17:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,22 +19,22 @@ msgstr ""
 #: carillon/apps.py:8 carillon/models/carillon.py:169
 #: carillon/models/striker.py:34
 #: carillon/templates/carillon/striker_detail.html:9
-#: carillon/templates/carillon/striker_list.html:12
+#: carillon/templates/carillon/striker_list.html:14
 msgid "Carillon"
 msgstr "Carillon"
 
 #: carillon/models/carillon.py:40 carillon/models/rule.py:28
 #: carillon/models/song.py:10 carillon/models/striker.py:26
-#: carillon/templates/carillon/carillon_list.html:17
-#: carillon/templates/carillon/rule_list.html:11
-#: carillon/templates/carillon/song_list.html:11
-#: carillon/templates/carillon/striker_detail.html:25
-#: carillon/templates/carillon/striker_list.html:11
+#: carillon/templates/carillon/carillon_list.html:19
+#: carillon/templates/carillon/rule_list.html:13
+#: carillon/templates/carillon/song_list.html:13
+#: carillon/templates/carillon/striker_detail.html:27
+#: carillon/templates/carillon/striker_list.html:13
 msgid "Name"
 msgstr "Name"
 
 #: carillon/models/carillon.py:46
-#: carillon/templates/carillon/carillon_list.html:18
+#: carillon/templates/carillon/carillon_list.html:20
 msgid "Port Name"
 msgstr "Portname"
 
@@ -260,10 +260,10 @@ msgstr "Das Schlagwerk, das prüft, ob die Regel zutrifft."
 
 #: carillon/models/rule.py:42 carillon/models/striker.py:42
 #: carillon/templates/carillon/rule_detail.html:9
-#: carillon/templates/carillon/rule_list.html:17
+#: carillon/templates/carillon/rule_list.html:19
 #: carillon/templates/carillon/striker_detail.html:13
-#: carillon/templates/carillon/striker_detail.html:31
-#: carillon/templates/carillon/striker_list.html:14
+#: carillon/templates/carillon/striker_detail.html:33
+#: carillon/templates/carillon/striker_list.html:16
 msgid "Priority"
 msgstr "Priorität"
 
@@ -273,10 +273,10 @@ msgstr ""
 "Die Priorität der Regel. Höhere Werte bedeuten eine frühere Auswertung."
 
 #: carillon/models/rule.py:49 carillon/templates/carillon/rule_detail.html:11
-#: carillon/templates/carillon/rule_list.html:14
-#: carillon/templates/carillon/rule_list.html:32
-#: carillon/templates/carillon/striker_detail.html:28
-#: carillon/templates/carillon/striker_detail.html:46
+#: carillon/templates/carillon/rule_list.html:16
+#: carillon/templates/carillon/rule_list.html:34
+#: carillon/templates/carillon/striker_detail.html:30
+#: carillon/templates/carillon/striker_detail.html:48
 msgid "Cancel following rules"
 msgstr "Abbrechen nachfolgender Regeln"
 
@@ -298,8 +298,8 @@ msgstr "Ein JSON-Objekt, das die Bedingung definiert."
 
 #: carillon/models/rule.py:68 carillon/models/song.py:85
 #: carillon/templates/carillon/rule_detail.html:13
-#: carillon/templates/carillon/rule_list.html:12
-#: carillon/templates/carillon/striker_detail.html:26
+#: carillon/templates/carillon/rule_list.html:14
+#: carillon/templates/carillon/striker_detail.html:28
 msgid "Song"
 msgstr "Stück"
 
@@ -308,8 +308,8 @@ msgid "The song to play when the rule applies."
 msgstr "Das zu spielende Stück, wenn die Regel zutrifft."
 
 #: carillon/models/rule.py:80 carillon/templates/carillon/rule_detail.html:17
-#: carillon/templates/carillon/rule_list.html:20
-#: carillon/templates/carillon/striker_detail.html:34
+#: carillon/templates/carillon/rule_list.html:22
+#: carillon/templates/carillon/striker_detail.html:36
 msgid "Repeat"
 msgstr "Wiederholen"
 
@@ -328,7 +328,7 @@ msgid "Rules"
 msgstr "Regeln"
 
 #: carillon/models/song.py:16 carillon/templates/carillon/song_detail.html:9
-#: carillon/templates/carillon/song_list.html:12
+#: carillon/templates/carillon/song_list.html:14
 msgid "Slug"
 msgstr "Codewort"
 
@@ -342,7 +342,7 @@ msgid "MIDI file"
 msgstr "MIDI-Datei"
 
 #: carillon/models/song.py:26 carillon/templates/carillon/song_detail.html:13
-#: carillon/templates/carillon/song_list.html:13
+#: carillon/templates/carillon/song_list.html:15
 msgid "Transpose"
 msgstr "Transponieren"
 
@@ -420,12 +420,12 @@ msgid "Update carillon"
 msgstr "Carillon bearbeiten"
 
 #: carillon/templates/carillon/carillon_detail.html:18
-#: carillon/templates/carillon/carillon_list.html:27
+#: carillon/templates/carillon/carillon_list.html:29
 msgid "This is the default carillon."
 msgstr "Das ist das Standard-Carillon."
 
 #: carillon/templates/carillon/carillon_detail.html:23
-#: carillon/templates/carillon/carillon_list.html:32
+#: carillon/templates/carillon/carillon_list.html:34
 msgid "The carillon is active."
 msgstr "Das Carillon ist aktiv."
 
@@ -494,15 +494,15 @@ msgstr "Fehler beim Einstellen der Lautstärke: ${ data.error }"
 msgid "Add carillon"
 msgstr "Carillon hinzufügen"
 
-#: carillon/templates/carillon/carillon_list.html:11
+#: carillon/templates/carillon/carillon_list.html:13
 msgid "The default carillon?"
 msgstr "Das Standard-Carillon?"
 
-#: carillon/templates/carillon/carillon_list.html:14
+#: carillon/templates/carillon/carillon_list.html:16
 msgid "Is the carillon active?"
 msgstr "Ist das Carillon aktiv?"
 
-#: carillon/templates/carillon/carillon_list.html:34
+#: carillon/templates/carillon/carillon_list.html:36
 msgid "The carillon is not active."
 msgstr "Das Carillon ist nicht aktiv."
 
@@ -523,8 +523,8 @@ msgstr "Ja,Nein"
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 
-#: carillon/templates/carillon/rule_list.html:34
-#: carillon/templates/carillon/striker_detail.html:48
+#: carillon/templates/carillon/rule_list.html:36
+#: carillon/templates/carillon/striker_detail.html:50
 msgid "Do not cancel following rules"
 msgstr "Folgende Regeln nicht abbrechen"
 
@@ -537,7 +537,7 @@ msgid "File"
 msgstr "Datei"
 
 #: carillon/templates/carillon/song_detail.html:15
-#: carillon/templates/carillon/song_list.html:14
+#: carillon/templates/carillon/song_list.html:16
 msgid "Tempo multiplier"
 msgstr "Tempo-Multiplikator"
 
@@ -583,7 +583,7 @@ msgstr "Stück hinzufügen"
 msgid "Update striker"
 msgstr "Schlagwerk bearbeiten"
 
-#: carillon/templates/carillon/striker_detail.html:78
+#: carillon/templates/carillon/striker_detail.html:82
 msgid "There are no rules for this striker yet."
 msgstr "Es gibt keine Regeln für dieses Schlagwerk."
 
@@ -591,7 +591,7 @@ msgstr "Es gibt keine Regeln für dieses Schlagwerk."
 msgid "Add striker"
 msgstr "Schlagwerk hinzufügen"
 
-#: carillon/templates/carillon/striker_list.html:17
+#: carillon/templates/carillon/striker_list.html:19
 msgid "Number of rules"
 msgstr "Anzahl von Regeln"
 
@@ -684,31 +684,31 @@ msgstr "Ein Schlagwerk als Container für Regeln hinzufügen."
 msgid "Delete striker"
 msgstr "Schlagwerk löschen"
 
-#: carillon/views/striker.py:86
+#: carillon/views/striker.py:85
 #, python-format
 msgid "Are you sure you want to delete the striker \"%(name)s\"?"
 msgstr "Sind Sie sicher, dass Sie das Schlagwerk „%(name)s“ löschen möchten?"
 
-#: carillon/views/striker.py:133
+#: carillon/views/striker.py:131
 msgid "Create rule"
 msgstr "Regel erstellen"
 
-#: carillon/views/striker.py:135
+#: carillon/views/striker.py:133
 #, python-format
 msgid "Add a rule for automatically playing songs on striker \"%(name)s\"."
 msgstr ""
 "Eine Regel zum automatischen Abspielen von Stücken auf Schlagwerk „%(name)s“ "
 "hinzufügen."
 
-#: carillon/views/striker.py:153
+#: carillon/views/striker.py:151
 msgid "Update a rule"
 msgstr "Regel bearbeiten"
 
-#: carillon/views/striker.py:172
+#: carillon/views/striker.py:170
 msgid "Delete rule"
 msgstr "Regel löschen"
 
-#: carillon/views/striker.py:173
+#: carillon/views/striker.py:171
 #, python-format
 msgid "Are you sure you want to delete the rule \"%(name)s\"?"
 msgstr "Sind Sie sicher, dass Sie die Regel „%(name)s“ löschen möchten?"

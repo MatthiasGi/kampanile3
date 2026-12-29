@@ -5,48 +5,52 @@
   {% url "carillon:carillons:add" as url %}
   {% include "frontend/includes/add_button.html" with label=_("Add carillon") %}
 
-  <table class="table">
-    <thead>
-      <tr>
-        <th scope="col" title="{% translate "The default carillon?" %}" data-bs-toggle="tooltip">
-          <span class="mdi mdi-star-outline"></span>
-        </th>
-        <th scope="col" title="{% translate "Is the carillon active?" %}" data-bs-toggle="tooltip">
-          <span class="mdi mdi-bell-outline"></span>
-        </th>
-        <th scope="col" class="w-50">{% translate "Name" %}</th>
-        <th scope="col" class="w-50">{% translate "Port Name" %}</th>
-        <th scope="col"></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for carillon in carillon_list %}
-        <tr>
-          <td>
-            {% if carillon.default %}
-              <span class="mdi mdi-star" title="{% translate "This is the default carillon." %}" data-bs-toggle="tooltip"></span>
-            {% endif %}
-          </td>
-          <td>
-            {% if carillon.active %}
-              <span class="mdi mdi-bell" title="{% translate "The carillon is active." %}" data-bs-toggle="tooltip"></span>
-            {% else %}
-              <span class="mdi mdi-bell-off" title="{% translate "The carillon is not active." %}" data-bs-toggle="tooltip"></span>
-            {% endif %}
-          </td>
-          <th scope="row">
-            <a href="{{ carillon.get_absolute_url }}">
-              {{ carillon.name }}
-            </a>
-          </th>
-          <td><code>{{ carillon.port_name }}</code></td>
-          <td class="text-nowrap">
-            {% url "carillon:carillons:update" carillon.pk as update_url %}
-            {% url "carillon:carillons:delete" carillon.pk as delete_url %}
-            {% include "frontend/includes/table_btn_group.html" with view_url=carillon.get_absolute_url %}
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th scope="col" title="{% translate "The default carillon?" %}" data-bs-toggle="tooltip">
+              <span class="mdi mdi-star-outline"></span>
+            </th>
+            <th scope="col" title="{% translate "Is the carillon active?" %}" data-bs-toggle="tooltip">
+              <span class="mdi mdi-bell-outline"></span>
+            </th>
+            <th scope="col" class="w-50">{% translate "Name" %}</th>
+            <th scope="col" class="w-50">{% translate "Port Name" %}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for carillon in carillon_list %}
+            <tr>
+              <td>
+                {% if carillon.default %}
+                  <span class="mdi mdi-star" title="{% translate "This is the default carillon." %}" data-bs-toggle="tooltip"></span>
+                {% endif %}
+              </td>
+              <td>
+                {% if carillon.active %}
+                  <span class="mdi mdi-bell" title="{% translate "The carillon is active." %}" data-bs-toggle="tooltip"></span>
+                {% else %}
+                  <span class="mdi mdi-bell-off" title="{% translate "The carillon is not active." %}" data-bs-toggle="tooltip"></span>
+                {% endif %}
+              </td>
+              <th scope="row">
+                <a href="{{ carillon.get_absolute_url }}">
+                  {{ carillon.name }}
+                </a>
+              </th>
+              <td><code>{{ carillon.port_name }}</code></td>
+              <td class="text-nowrap">
+                {% url "carillon:carillons:update" carillon.pk as update_url %}
+                {% url "carillon:carillons:delete" carillon.pk as delete_url %}
+                {% include "frontend/includes/table_btn_group.html" with view_url=carillon.get_absolute_url %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 {% endblock %}

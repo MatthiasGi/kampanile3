@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-27 19:26+0100\n"
+"POT-Creation-Date: 2026-12-29 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,7 +24,7 @@ msgstr "Abbrechen"
 msgid "Save"
 msgstr "Speichern"
 
-#: frontend/templates/frontend/base.html:29
+#: frontend/templates/frontend/base.html:31
 #: frontend/templates/frontend/index.html:77
 msgid "Carillons"
 msgstr "Carillons"
@@ -33,26 +33,30 @@ msgstr "Carillons"
 msgid "Strikers"
 msgstr "Schlagwerke"
 
-#: frontend/templates/frontend/base.html:39
+#: frontend/templates/frontend/base.html:37
 #: frontend/templates/frontend/index.html:47
 msgid "Songs"
 msgstr "Stücke"
 
-#: frontend/templates/frontend/base.html:45
+#: frontend/templates/frontend/base.html:41
 msgid "GPIO-Inputs"
 msgstr "GPIO-Eingänge"
 
-#: frontend/templates/frontend/base.html:60
+#: frontend/templates/frontend/base.html:54
 msgid "Change password"
 msgstr "Passwort ändern"
 
-#: frontend/templates/frontend/base.html:67
+#: frontend/templates/frontend/base.html:61
 msgid "Administration"
 msgstr "Administration"
 
-#: frontend/templates/frontend/base.html:77
+#: frontend/templates/frontend/base.html:71
 msgid "Logout"
 msgstr "Logout"
+
+#: frontend/templates/frontend/base.html:85
+msgid "Back"
+msgstr "Zurück"
 
 #: frontend/templates/frontend/confirm_delete.html:12
 msgid "Confirm deletion"

@@ -45,6 +45,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "frontend.context_preprocessors.app_version",
                 "frontend.context_preprocessors.modules",
                 "frontend.context_preprocessors.resolver",
             ],
