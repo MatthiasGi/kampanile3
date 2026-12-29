@@ -10,7 +10,7 @@ def _check_mido_port():
         port = mido.open_output()
         port.close()
         return True
-    finally:
+    except OSError:
         return False
 
 
