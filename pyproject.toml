@@ -20,7 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 development = [
-  "pre-commit",
+  "prek",
 ]
 
 production = [

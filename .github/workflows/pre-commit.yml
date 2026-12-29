@@ -27,7 +27,7 @@ jobs:
           pip install -e .[development]
       - name: Run Tests
         run: |
-          pre-commit run --all-files
+          prek run --all-files
         env:
           # Tests run in their own workflow, the other two only make sense
           # locally.

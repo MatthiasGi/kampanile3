@@ -109,6 +109,8 @@ repos:
     hooks:
       - id: obsolete-messages
       - id: untranslated-messages
+        # Crashes on Python 3.14+, which prek would pick on its own.
+        language_version: "3.13"
       - id: fuzzy-messages
 
   - repo: local

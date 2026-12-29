@@ -27,7 +27,7 @@ mise trust
 mise install
 uv pip install -e ".[development]"
 
-pre-commit install
+prek install
 
 cd kampanile3
 cp kampanile3/settings/local.example.py kampanile3/settings/local.py
