@@ -7,7 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Kampanile{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="{% static "favicon.svg" %}">
+    <link rel="icon" type="image/svg+xml" href="{% static "frontend/icon.svg" %}">
     <link rel="apple-touch-icon" href="{% static "frontend/apple-touch-icon.png" %}">
 
     <script src="{% static "frontend/theme.js" %}"></script>
@@ -22,7 +22,7 @@
     <header class="app-kopf">
       <div class="container">
         <a class="app-marke" href="{% url "frontend:index" %}">
-          <svg class="app-icon" viewBox="-6.75 -6.75 37.5 37.5" aria-hidden="true"><use href="{% static "favicon.svg" %}#glyphe"/></svg>
+          <svg class="app-icon" viewBox="-6.75 -6.75 37.5 37.5" aria-hidden="true"><use href="{% static "frontend/icon.svg" %}#glyphe"/></svg>
           Kampanile
         </a>
         {% if user.is_authenticated %}
