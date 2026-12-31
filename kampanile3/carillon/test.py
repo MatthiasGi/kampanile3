@@ -343,6 +343,12 @@ class ViewTestCase(CarillonTestCase):
         self.assertFalse(data["success"])
         self.assertTrue(data["error"])
 
+    @patch("mido.get_output_names", side_effect=RuntimeError)
+    def test_form_without_midi(self, _):
+        with self.assertLogs("carillon.forms", "ERROR"):
+            response = self.client.get(reverse("carillon:carillons:add"))
+        self.assertEqual(response.status_code, 200)
+
     @patch("mido.get_output_names", return_value=["B"])
     def test_form_keeps_unavailable_port(self, _):
         form = CarillonForm(instance=self.carillon)

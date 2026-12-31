@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:52+0100\n"
+"POT-Creation-Date: 2026-12-31 09:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,11 +23,11 @@ msgstr ""
 msgid "Carillon"
 msgstr "Carillon"
 
-#: carillon/forms.py:71
+#: carillon/forms.py:80
 msgid "This is not a MIDI file containing notes."
 msgstr "Das ist keine MIDI-Datei mit Noten."
 
-#: carillon/forms.py:77
+#: carillon/forms.py:86
 msgid "Some notes would be outside of the MIDI range."
 msgstr "Einige Noten lägen außerhalb des MIDI-Bereichs."
 
