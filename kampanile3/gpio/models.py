@@ -26,6 +26,12 @@ class Input(models.Model):
         UP = "U", _("Pull-up resistor")
         DOWN = "D", _("Pull-down resistor")
 
+    class EventClass(models.TextChoices):
+        """Setting for how the input is presented in Home Assistant."""
+
+        BUTTON = "button", _("Button")
+        DOORBELL = "doorbell", _("Doorbell")
+
     name = models.CharField(
         max_length=255,
         verbose_name=_("Name"),
@@ -102,10 +108,20 @@ class Input(models.Model):
     )
     """The behaviour for triggering this input."""
 
+    event_class = models.CharField(
+        max_length=20,
+        choices=EventClass,
+        default=EventClass.BUTTON,
+        verbose_name=_("Type in Home Assistant"),
+        help_text=_("As what should this input be shown in Home Assistant?"),
+    )
+    """The device class of the event entity that is published via MQTT."""
+
     def trigger(self):
-        """Trigger the striker associated with this input."""
+        """Send the signal and trigger the associated striker, if there is one."""
         input_triggered.send(sender=self.__class__, input=self)
-        self.striker.check_rules()
+        if self.striker:
+            self.striker.check_rules()
 
     def get_absolute_url(self):
         return reverse("gpio:inputs:detail", kwargs={"pk": self.pk})

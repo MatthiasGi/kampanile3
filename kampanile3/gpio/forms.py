@@ -37,6 +37,7 @@ class InputForm(forms.ModelForm):
             "deadtime",
             "striker",
             "behaviour",
+            "event_class",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -58,5 +59,6 @@ class InputForm(forms.ModelForm):
             Field("deadtime"),
             Field("striker"),
             Field("behaviour"),
+            Field("event_class"),
             FormAction(cancel_url=url),
         )
