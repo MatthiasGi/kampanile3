@@ -1,9 +1,12 @@
+import logging
 from datetime import datetime, timedelta
 
 import digitalio
 from adafruit_debouncer import Debouncer
 
 from ..models import Input
+
+logger = logging.getLogger(__name__)
 
 
 class Pin:
@@ -29,7 +32,11 @@ class Pin:
     def trigger(self):
         if self.deadtime is not None:
             self.next_trigger = datetime.now() + timedelta(milliseconds=self.deadtime)
-        self.input.trigger()
+        try:
+            self.input.trigger()
+        except Exception:
+            # Otherwise the thread would die and no input would be monitored
+            logger.exception("Input %s could not be triggered", self.input.pk)
 
     @property
     def deadtime_passed(self) -> bool:
@@ -57,7 +64,7 @@ class Pin:
                 self.trigger()
             case Input.Behaviour.ON_INPUT_HIGH if self.debouncer.rose:
                 self.trigger()
-            case Input.Behaviour.ON_INPUT_LOW if not self.debouncer.fell:
+            case Input.Behaviour.ON_INPUT_LOW if self.debouncer.fell:
                 self.trigger()
 
     def _check_signal(self):

@@ -6,6 +6,7 @@ After=network.target
 [Service]
 User=<USERNAME>
 Group=www-data
+Environment=DJANGO_ENV=production
 WorkingDirectory=<PROJECTDIR>/kampanile3
 ExecStart=<PROJECTDIR>/.venv/bin/gunicorn \
           --access-logfile - \

@@ -118,9 +118,10 @@ class Input(models.Model):
     """The device class of the event entity that is published via MQTT."""
 
     def trigger(self):
-        """Trigger the striker associated with this input."""
+        """Send the signal and trigger the associated striker, if there is one."""
         input_triggered.send(sender=self.__class__, input=self)
-        self.striker.check_rules()
+        if self.striker:
+            self.striker.check_rules()
 
     def get_absolute_url(self):
         return reverse("gpio:inputs:detail", kwargs={"pk": self.pk})
