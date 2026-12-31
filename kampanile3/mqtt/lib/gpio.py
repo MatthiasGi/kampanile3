@@ -11,7 +11,11 @@ from .module import Module
 
 logger = logging.getLogger(__name__)
 
-EVENT_TYPE = "press"
+# Home Assistant expects a doorbell to send "ring"
+EVENT_TYPES = {
+    Input.EventClass.BUTTON: "press",
+    Input.EventClass.DOORBELL: "ring",
+}
 
 
 class GPIO(Module):
@@ -37,7 +41,7 @@ class GPIO(Module):
                 name=f"gpio_{pk}",
                 display_name=input.name,
                 device_class=input.event_class,
-                event_types=[EVENT_TYPE],
+                event_types=[EVENT_TYPES[input.event_class]],
                 unique_id=self.unique_id(f"gpio_{pk}"),
                 device=self.device,
             )
@@ -57,4 +61,4 @@ class GPIO(Module):
 
     def _handle_input_triggered(self, input: Input, **kwargs):
         if input.pk in self._events:
-            self._events[input.pk].trigger(EVENT_TYPE)
+            self._events[input.pk].trigger(EVENT_TYPES[input.event_class])
