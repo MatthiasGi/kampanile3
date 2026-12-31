@@ -70,7 +70,7 @@ class StateSensors(Module):
             if not carillon:
                 return
             carillon.active = active
-            carillon.save()
+            carillon.save(update_fields=["active"])
             publish_state()
 
         self.active_switch = Switch(self.settings_for(info), on_change, retain=True)
@@ -98,7 +98,7 @@ class StateSensors(Module):
             if not carillon or not 0 <= volume <= 127:
                 return
             carillon.volume = volume
-            carillon.save()
+            carillon.save(update_fields=["volume"])
             self.volume_number.set_value(volume)
 
         def publish_state(**kwargs):

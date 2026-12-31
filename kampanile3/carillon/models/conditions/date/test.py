@@ -121,6 +121,8 @@ class ConditionTestCase(FrozenTimeTestCase):
         data["modulo"] = 5
         data["remainder"] = -1
         self.assertFalse(build_condition(data).is_valid)
+        data["remainder"] = 5
+        self.assertFalse(build_condition(data).is_valid)
         data["remainder"] = 24
         self.assertFalse(build_condition(data).is_valid)
         data["remainder"] = "a"

@@ -63,9 +63,14 @@ class Striker(models.Model):
         """Check the rules of this striker and play a song if a rule applies."""
         messages = []
         for rule in self.rules.order_by("-priority"):
-            if not rule.is_met:
+            try:
+                if not rule.is_met:
+                    continue
+                messages += rule.midi
+            except Exception:
+                # E.g. the liturgical calendar could not be downloaded
+                logger.exception("Rule %s could not be checked", rule.pk)
                 continue
-            messages += rule.midi
             if rule.cancel_following:
                 break
         if messages and self.carillon:

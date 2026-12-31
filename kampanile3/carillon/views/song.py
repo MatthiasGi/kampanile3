@@ -3,11 +3,12 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext as _
 from django.views.generic import DetailView, ListView
-from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django.views.generic.edit import CreateView, UpdateView
 
 from ..forms import SongForm
 from ..models import Carillon, Song
 from .json_view import json_view
+from .protected_delete_view import ProtectedDeleteView
 
 
 class SongListView(LoginRequiredMixin, ListView):
@@ -75,7 +76,7 @@ class SongUpdateView(LoginRequiredMixin, UpdateView):
         return context
 
 
-class SongDeleteView(LoginRequiredMixin, DeleteView):
+class SongDeleteView(ProtectedDeleteView):
     model = Song
     template_name = "frontend/confirm_delete.html"
     success_url = reverse_lazy("carillon:songs:list")

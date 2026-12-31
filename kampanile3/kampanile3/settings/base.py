@@ -111,6 +111,9 @@ STATICFILES_FINDERS = [
 
 STATIC_ROOT = BASE_DIR / "static"
 
+# Uploaded songs are stored next to the provided ones in `carillon/songs`
+MEDIA_ROOT = BASE_DIR
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
@@ -120,6 +123,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
+LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
 # Default Directorium, may be overwritten in local settings with specific

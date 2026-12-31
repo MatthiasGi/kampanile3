@@ -51,8 +51,18 @@ def load_inputs():
     # Add new pins and update existing ones
     for input in inputs:
         id = input.board_pin.id
-        pin = INPUT_PINS.get(id) or Pin(input)
-        pin.update_settings()
+        pin = INPUT_PINS.get(id)
+        try:
+            pin = pin or Pin(input)
+            pin.update_settings()
+        except Exception as e:
+            # Otherwise one broken input would prevent the server from starting
+            logger.exception("Input %s could not be set up", input.pk)
+            INPUT_PINS.pop(id, None)
+            if pin:
+                pin.deinit()
+            input.deactivate(str(e)[:255])
+            return  # Function will be called again by the signal handler
         INPUT_PINS[id] = pin  # Only now, as it is checked by another thread
 
 

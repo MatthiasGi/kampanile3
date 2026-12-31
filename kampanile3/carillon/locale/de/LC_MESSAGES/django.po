@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:37+0100\n"
+"POT-Creation-Date: 2026-12-31 08:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: carillon/apps.py:11 carillon/models/carillon.py:174
+#: carillon/apps.py:10 carillon/models/carillon.py:186
 #: carillon/models/striker.py:38
 #: carillon/templates/carillon/striker_detail.html:9
 #: carillon/templates/carillon/striker_list.html:14
@@ -31,7 +31,7 @@ msgstr "Das ist keine MIDI-Datei mit Noten."
 msgid "Some notes would be outside of the MIDI range."
 msgstr "Einige Noten lägen außerhalb des MIDI-Bereichs."
 
-#: carillon/models/carillon.py:45 carillon/models/rule.py:32
+#: carillon/models/carillon.py:48 carillon/models/rule.py:32
 #: carillon/models/song.py:11 carillon/models/striker.py:30
 #: carillon/templates/carillon/carillon_list.html:19
 #: carillon/templates/carillon/song_list.html:13
@@ -40,22 +40,22 @@ msgstr "Einige Noten lägen außerhalb des MIDI-Bereichs."
 msgid "Name"
 msgstr "Name"
 
-#: carillon/models/carillon.py:51
+#: carillon/models/carillon.py:54
 #: carillon/templates/carillon/carillon_list.html:20
 msgid "Port Name"
 msgstr "Portname"
 
-#: carillon/models/carillon.py:52
+#: carillon/models/carillon.py:55
 msgid "The name of the serial port used to connect to the carillon."
 msgstr ""
 "Der Name des seriellen Ports, der zum Verbinden mit dem Carillon verwendet "
 "wird."
 
-#: carillon/models/carillon.py:60
+#: carillon/models/carillon.py:63
 msgid "Default"
 msgstr "Standard"
 
-#: carillon/models/carillon.py:62
+#: carillon/models/carillon.py:65
 msgid ""
 "Whether this carillon is the default carillon. Only one carillon can be the "
 "default. If activated here, another carillon that was the default will loose "
@@ -65,11 +65,11 @@ msgstr ""
 "Eigenschaft Standard haben. Wenn es hier aktiviert wird, verliert ein "
 "anderes Carillon, das zuvor das Standard-Carillon war, diesen Status."
 
-#: carillon/models/carillon.py:69
+#: carillon/models/carillon.py:72
 msgid "Active"
 msgstr "Aktiv"
 
-#: carillon/models/carillon.py:71
+#: carillon/models/carillon.py:74
 msgid ""
 "Whether this carillon is active and can be used. May be deactivated to mute "
 "all songs."
@@ -77,15 +77,15 @@ msgstr ""
 "Ob dieses Carillon aktiv ist und verwendet werden kann. Kann deaktiviert "
 "werden, sodass keine Stücke abgespielt werden."
 
-#: carillon/models/carillon.py:79
+#: carillon/models/carillon.py:82
 msgid "Volume"
 msgstr "Lautstärke"
 
-#: carillon/models/carillon.py:80
+#: carillon/models/carillon.py:83
 msgid "The volume of the carillon (0-127)."
 msgstr "Die Lautstärke des Carillons (0-127)."
 
-#: carillon/models/carillon.py:175 carillon/views/carillon.py:21
+#: carillon/models/carillon.py:187 carillon/views/carillon.py:22
 msgid "Carillons"
 msgstr "Carillons"
 
@@ -121,11 +121,11 @@ msgstr "Minuten-Bedingung"
 msgid "Checks if the current minute matches the specified value."
 msgstr "Prüft, ob die aktuelle Minute dem angegebenen Wert entspricht."
 
-#: carillon/models/conditions/date/minute_modulo_condition.py:44
+#: carillon/models/conditions/date/minute_modulo_condition.py:46
 msgid "Minute modulo condition"
 msgstr "Minuten-Modulo-Bedingung"
 
-#: carillon/models/conditions/date/minute_modulo_condition.py:48
+#: carillon/models/conditions/date/minute_modulo_condition.py:50
 msgid ""
 "Checks if the current minute divided by the specified modulo has the "
 "specified remainder."
@@ -257,7 +257,7 @@ msgstr "Für jede Viertelstunde"
 msgid "For every 30 minutes"
 msgstr "Für jede halbe Stunde"
 
-#: carillon/models/rule.py:38 carillon/models/striker.py:106
+#: carillon/models/rule.py:38 carillon/models/striker.py:111
 msgid "Striker"
 msgstr "Schlagwerk"
 
@@ -364,7 +364,7 @@ msgstr ""
 "Ein Multiplikator für das Tempo des Stücks. Er kann verwendet werden, um das "
 "Stück zu beschleunigen oder zu verlangsamen."
 
-#: carillon/models/song.py:89 carillon/views/song.py:20
+#: carillon/models/song.py:89 carillon/views/song.py:21
 msgid "Songs"
 msgstr "Stücke"
 
@@ -404,7 +404,7 @@ msgstr "Prüfungsart"
 msgid "The type of check condition or interval."
 msgstr "Der Typ der Prüfung bzw. des Intervalls."
 
-#: carillon/models/striker.py:107 carillon/views/striker.py:18
+#: carillon/models/striker.py:112 carillon/views/striker.py:18
 msgid "Strikers"
 msgstr "Schlagwerke"
 
@@ -520,7 +520,7 @@ msgstr "Regel bearbeiten"
 msgid "Yes,No"
 msgstr "Ja,Nein"
 
-#: carillon/templates/carillon/song_detail.html:6 carillon/views/song.py:71
+#: carillon/templates/carillon/song_detail.html:6 carillon/views/song.py:72
 msgid "Update song"
 msgstr "Stück bearbeiten"
 
@@ -612,63 +612,68 @@ msgstr "Dokumentation"
 msgid "Invalid JSON format: ${e.message}"
 msgstr "Ungültiges JSON-Format: ${e.message}"
 
-#: carillon/views/carillon.py:22
+#: carillon/views/carillon.py:23
 msgid "The following carillons are configured in the system:"
 msgstr "Die folgenden Stücke sind im System verfügbar:"
 
-#: carillon/views/carillon.py:36
+#: carillon/views/carillon.py:37
 #, python-format
 msgid "Carillon: %(name)s"
 msgstr "Carillon: %(name)s"
 
-#: carillon/views/carillon.py:52
+#: carillon/views/carillon.py:53
 msgid "Create carillon"
 msgstr "Carillon erstellen"
 
-#: carillon/views/carillon.py:53
+#: carillon/views/carillon.py:54
 msgid "Add a carillon to play notes on."
 msgstr "Ein Carillon hinzufügen, um Noten darauf zu spielen:"
 
-#: carillon/views/carillon.py:69
+#: carillon/views/carillon.py:70
 msgid "Modify carillon"
 msgstr "Carillon bearbeiten"
 
-#: carillon/views/carillon.py:70
+#: carillon/views/carillon.py:71
 #, python-format
 msgid "Modify the settings of the carillon: %(name)s"
 msgstr "Einstellungen des Carillons ändern: %(name)s"
 
-#: carillon/views/carillon.py:87
+#: carillon/views/carillon.py:88
 msgid "Delete carillon"
 msgstr "Carillon löschen"
 
-#: carillon/views/carillon.py:88
+#: carillon/views/carillon.py:89
 #, python-format
 msgid "Are you sure you want to delete carillon %(name)s?"
 msgstr "Sind Sie sicher, dass Sie das Carillon %(name)s löschen möchten?"
 
-#: carillon/views/song.py:22
+#: carillon/views/protected_delete_view.py:17
+#, python-format
+msgid "Deletion is not possible, still used by: %(names)s"
+msgstr "Löschen ist nicht möglich, wird noch verwendet von: %(names)s"
+
+#: carillon/views/song.py:23
 msgid "The following songs are available in the carillon to play:"
 msgstr "Die folgenden Stücke sind im Carillon verfügbar, um sie zu spielen:"
 
-#: carillon/views/song.py:54
+#: carillon/views/song.py:55
 msgid "Create song"
 msgstr "Stück erstellen"
 
-#: carillon/views/song.py:55
+#: carillon/views/song.py:56
 msgid "Add a song to the carillon."
 msgstr "Stück zum System hinzufügen."
 
-#: carillon/views/song.py:88
+#: carillon/views/song.py:89
 msgid "Delete song"
 msgstr "Stück löschen"
 
-#: carillon/views/song.py:89
+#: carillon/views/song.py:90
 #, python-format
 msgid "Are you sure you want to delete the song: %(name)s?"
 msgstr "Sind Sie sicher, dass Sie das Stück „%(name)s“ löschen möchten?"
 
-#: carillon/views/song.py:104
+#: carillon/views/song.py:105
 msgid "The carillon is not active or already playing."
 msgstr "Das Carillon ist nicht aktiv oder spielt bereits."
 

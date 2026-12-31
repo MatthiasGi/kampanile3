@@ -4,11 +4,12 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext as _
 from django.views.generic import DetailView, ListView
-from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django.views.generic.edit import CreateView, UpdateView
 
 from ..forms import CarillonForm
 from ..models import Carillon
 from .json_view import json_view
+from .protected_delete_view import ProtectedDeleteView
 
 
 class CarillonListView(LoginRequiredMixin, ListView):
@@ -74,7 +75,7 @@ class CarillonUpdateView(LoginRequiredMixin, UpdateView):
         return context
 
 
-class CarillonDeleteView(LoginRequiredMixin, DeleteView):
+class CarillonDeleteView(ProtectedDeleteView):
     model = Carillon
     template_name = "frontend/confirm_delete.html"
     success_url = reverse_lazy("carillon:carillons:list")
@@ -124,7 +125,7 @@ def set_volume_view(request, pk, data):
     """Simple view to set the volume on a specific carillon."""
     carillon = get_object_or_404(Carillon, pk=pk)
     carillon.volume = _midi_value(data, "volume")
-    carillon.save()
+    carillon.save(update_fields=["volume"])
     return {"carillon_id": pk, "volume": carillon.volume}
 
 
@@ -133,7 +134,7 @@ def set_default_view(request, pk, data):
     """Simple view to set a carillon as the default carillon."""
     carillon = get_object_or_404(Carillon, pk=pk)
     carillon.default = True
-    carillon.save()
+    carillon.save(update_fields=["default"])
     return {"carillon_id": pk}
 
 
@@ -142,5 +143,5 @@ def toggle_active_view(request, pk, data):
     """Simple view to toggle the active state of a carillon."""
     carillon = get_object_or_404(Carillon, pk=pk)
     carillon.active = not carillon.active
-    carillon.save()
+    carillon.save(update_fields=["active"])
     return {"carillon_id": pk, "active": carillon.active}

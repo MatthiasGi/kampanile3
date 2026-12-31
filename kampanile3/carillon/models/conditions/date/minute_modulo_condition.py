@@ -34,6 +34,8 @@ class MinuteModuloCondition(Condition):
             raise ValueError("Invalid modulo value")
         if self.remainder is None:
             raise ValueError("Invalid remainder value")
+        if self.remainder >= self.modulo:
+            raise ValueError("The remainder must be smaller than the modulo")
 
     @property
     def is_met(self) -> bool:

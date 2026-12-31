@@ -132,6 +132,16 @@ class StateSensorsTestCase(MqttTestCase):
             self.carillon.refresh_from_db()
             self.assertEqual(self.carillon.volume, expected)
 
+    def test_simultaneous_changes_are_kept(self):
+        stale = Carillon.objects.get()
+        Carillon.objects.update(active=False)
+        client = self.sensors.volume_number.mqtt_client
+        on_change = client.message_callback_add.call_args.args[1]
+        with patch.object(Carillon, "get_default", return_value=stale):
+            on_change(None, None, MagicMock(payload=b"60"))
+        self.carillon.refresh_from_db()
+        self.assertEqual((self.carillon.active, self.carillon.volume), (False, 60))
+
     def test_playing(self):
         carillon_play.send(sender=Carillon, carillon=self.carillon, priority=0)
         self.assertEqual(self.last(self.sensors.playing_sensor)[1], "on")
@@ -202,6 +212,19 @@ class GPIOTestCase(MqttTestCase):
             topic, payload, retain = self.last(self.event)
             self.assertEqual(json.loads(payload), {"event_type": "press"})
             self.assertFalse(retain)
+
+    def test_save_without_broker(self):
+        with (
+            patch(
+                "ha_mqtt_discoverable.Discoverable._connect_client",
+                side_effect=ConnectionRefusedError,
+            ),
+            self.assertLogs("mqtt.lib.gpio", "ERROR"),
+        ):
+            input = Input.objects.create(name="New")
+        self.assertNotIn(input.pk, self.gpio._events)
+        input.save()
+        self.assertIn(input.pk, self.gpio._events)
 
     def test_rename(self):
         self.input.name = "Front door"

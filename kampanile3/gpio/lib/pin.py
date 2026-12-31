@@ -31,6 +31,8 @@ class Pin:
             return
         self.last_trigger = now
         try:
+            # The striker and its carillon might have changed in the meantime
+            self.input.refresh_from_db()
             self.input.trigger()
         except Exception:
             # Otherwise the thread would die and no input would be monitored

@@ -1,12 +1,12 @@
 import time
 from unittest.mock import MagicMock, patch
 
-from carillon.models import Striker
+from carillon.models import Carillon, Striker
 from django.db import IntegrityError
 from django.test import TestCase
 from django.test.utils import skipUnless
 
-from .lib import INPUT_PINS, check_inputs
+from .lib import INPUT_PINS, check_inputs, load_inputs
 from .lib.pin import Pin
 from .models import Input
 from .signals import input_triggered
@@ -49,6 +49,13 @@ class InputTestCase(TestCase):
         with patch.object(Striker, "check_rules") as check_rules:
             input.trigger()
         check_rules.assert_called_once_with()
+
+    def test_striker_is_deleted(self):
+        striker = Striker.objects.create(name="Striker")
+        input = Input.objects.create(name="Input", striker=striker)
+        striker.delete()
+        input.refresh_from_db()
+        self.assertIsNone(input.striker)
 
 
 class PinTestCase(TestCase):
@@ -102,6 +109,52 @@ class PinTestCase(TestCase):
             pin = Pin(input)
             pin.update_settings()
             pin.trigger()
+
+    def test_trigger_uses_current_carillon(self):
+        with patch.object(Carillon, "send_volume_message"):
+            carillon = Carillon.objects.create(name="Carillon")
+            striker = Striker.objects.create(name="Striker", carillon=carillon)
+            input = Input.objects.create(name="Input", striker=striker)
+            active = []
+            with (
+                patch("gpio.lib.pin.digitalio.DigitalInOut"),
+                patch.object(
+                    Striker,
+                    "check_rules",
+                    lambda self: active.append(self.carillon.active),
+                ),
+            ):
+                pin = Pin(input)
+                pin.trigger()
+                Carillon.objects.update(active=False)
+                pin.trigger()
+        self.assertEqual(active, [True, False])
+
+    def test_broken_input_is_deactivated(self):
+        with patch("gpio.lib.load_inputs"):
+            broken = Input.objects.create(name="Broken", pin="D1")
+            working = Input.objects.create(name="Working", pin="D2")
+
+        def board_pin(input):
+            return MagicMock(id=input.pin)
+
+        def open_pin(pin):
+            if pin.id == "D1":
+                raise RuntimeError("busy")
+            return MagicMock()
+
+        with (
+            patch.dict(INPUT_PINS, clear=True),
+            patch.object(Input, "board_pin", property(board_pin)),
+            patch("gpio.lib.pin.digitalio.DigitalInOut", side_effect=open_pin),
+            self.assertLogs("gpio.lib", "ERROR"),
+        ):
+            load_inputs()
+            self.assertEqual(list(INPUT_PINS), ["D2"])
+        broken.refresh_from_db()
+        working.refresh_from_db()
+        self.assertEqual((broken.active, broken.error), (False, "busy"))
+        self.assertTrue(working.active)
 
     def test_release_during_deadtime(self):
         for debounce in (True, False):

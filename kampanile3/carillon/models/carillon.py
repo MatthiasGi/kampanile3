@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass, field
-from threading import Event, Thread
+from threading import Event, RLock, Thread
 
 import mido
 import mido.backends.rtmidi
@@ -16,6 +16,9 @@ from ..signals import carillon_play, carillon_stop
 logger = logging.getLogger(__name__)
 
 CARILLON_SINGLETON_DATA = {}
+
+# Songs are started from several threads: schedule, GPIO, MQTT and web
+PLAY_LOCK = RLock()
 
 
 class Carillon(models.Model):
@@ -116,22 +119,26 @@ class Carillon(models.Model):
         playing, it will be aborted if the priority is higher than the current
         song's priority. Returns if the song was started or not.
         """
-        self.send_volume_message()
         if not self.active:
             return False
-        data = self._singleton_data
-        if data.thread and data.thread.is_alive():
-            if data.priority >= priority:
-                return False
-            self.stop()
+        with PLAY_LOCK:
+            self.send_volume_message()
+            data = self._singleton_data
+            if data.thread and data.thread.is_alive():
+                if data.priority >= priority:
+                    return False
+                self.stop()
 
-        self.port  # Trying to open the port to ensure it is ready for use.
-        data.priority = priority
-        data.stopped = Event()
-        data.thread = Thread(target=self._threaded_play, args=(messages, data.stopped))
-        data.thread.start()
-        carillon_play.send(sender=self.__class__, carillon=self, priority=priority)
-        return True
+            self.port  # Trying to open the port to ensure it is ready for use.
+            data.priority = priority
+            data.stopped = Event()
+            data.thread = Thread(
+                target=self._threaded_play, args=(messages, data.stopped)
+            )
+            # Before the start, as a short song might end immediately
+            carillon_play.send(sender=self.__class__, carillon=self, priority=priority)
+            data.thread.start()
+            return True
 
     def send_volume_message(self):
         """Sends a MIDI-message to set the volume of the carillon."""
@@ -141,28 +148,33 @@ class Carillon(models.Model):
 
     def _threaded_play(self, messages: list[mido.Message], stopped: Event):
         """Internal method to play MIDI messages in a separate thread."""
-        for msg in messages:
-            if stopped.wait(msg.time):
-                return
-            if msg.type == "note_on" and msg.velocity != 0:
-                self.hit(msg.note)
+        try:
+            for msg in messages:
+                if stopped.wait(msg.time):
+                    return
+                if msg.type == "note_on" and msg.velocity != 0:
+                    self.hit(msg.note)
+        except Exception:
+            logger.exception("Song on carillon %s was aborted", self.pk)
         carillon_stop.send(sender=self.__class__, carillon=self)
 
     def stop(self):
         """Stop the current song playing on the carillon."""
-        data = self._singleton_data
-        if not data.thread or not data.thread.is_alive():
-            return
-        data.stopped.set()
-        data.thread.join()
-        data.port.reset()
-        carillon_stop.send(sender=self.__class__, carillon=self)
+        with PLAY_LOCK:
+            data = self._singleton_data
+            if not data.thread or not data.thread.is_alive():
+                return
+            data.stopped.set()
+            data.thread.join()
+            data.port.reset()
+            carillon_stop.send(sender=self.__class__, carillon=self)
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, update_fields=None, **kwargs):
         """Override save to ensure only one carillon is default."""
-        if self.default:
-            Carillon.objects.filter(default=True).update(default=False)
-        super().save(*args, **kwargs)
+        if self.default and (update_fields is None or "default" in update_fields):
+            others = Carillon.objects.exclude(pk=self.pk)
+            others.filter(default=True).update(default=False)
+        super().save(*args, update_fields=update_fields, **kwargs)
 
     def get_absolute_url(self):
         return reverse("carillon:carillons:detail", kwargs={"pk": self.pk})
@@ -177,6 +189,8 @@ class Carillon(models.Model):
 
 @receiver(post_save, sender=Carillon)
 def _carillon_post_save(instance: Carillon, **kwargs):
+    if not instance.active:
+        instance.stop()
     try:
         instance.send_volume_message()
     except OSError:

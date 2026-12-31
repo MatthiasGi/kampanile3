@@ -1,6 +1,7 @@
 import io
 import tempfile
 import time
+from threading import Barrier, Event, Thread
 from unittest.mock import MagicMock, patch
 
 import mido
@@ -14,6 +15,7 @@ from mido import Message, MetaMessage
 from .forms import CarillonForm, SongForm
 from .models import Carillon, Rule, Song, Striker
 from .models.carillon import CARILLON_SINGLETON_DATA
+from .signals import carillon_play, carillon_stop
 
 
 def midi_file(*tracks, name="song.mid"):
@@ -75,7 +77,74 @@ class PlayTestCase(CarillonTestCase):
 
     def test_inactive(self):
         self.carillon.active = False
+        self.open_output_mock.side_effect = OSError("unknown port")
+        CARILLON_SINGLETON_DATA.clear()
         self.assertFalse(self.carillon.play(self.SHORT))
+
+    def test_deactivating_stops_song(self):
+        self.carillon.play(self.LONG)
+        self.carillon.active = False
+        self.carillon.save()
+        self.assertFalse(self.carillon._singleton_data.thread.is_alive())
+
+    def test_only_one_song_at_once(self):
+        results = []
+        barrier = Barrier(2)
+
+        def slow_event():
+            time.sleep(0.05)  # Between checking for a song and starting one
+            return Event()
+
+        def play():
+            barrier.wait()
+            results.append(self.carillon.play(self.LONG))
+
+        threads = [Thread(target=play) for _ in range(2)]
+        with patch("carillon.models.carillon.Event", slow_event):
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertCountEqual(results, [True, False])
+
+    def test_signals(self):
+        events = []
+
+        def on_play(**kwargs):
+            events.append("play")
+
+        def on_stop(**kwargs):
+            events.append("stop")
+
+        for signal, receiver in ((carillon_play, on_play), (carillon_stop, on_stop)):
+            signal.connect(receiver)
+            self.addCleanup(signal.disconnect, receiver)
+
+        self.carillon.play(self.SHORT)
+        self.carillon._singleton_data.thread.join()
+        self.assertEqual(events, ["play", "stop"])
+
+        events.clear()
+        with (
+            patch.object(Carillon, "hit", side_effect=RuntimeError),
+            self.assertLogs("carillon.models.carillon", "ERROR"),
+        ):
+            self.carillon.play(self.SHORT)
+            self.carillon._singleton_data.thread.join()
+        self.assertEqual(events, ["play", "stop"])
+
+    def test_default(self):
+        self.carillon.default = True
+        self.carillon.save()
+        stale = Carillon.objects.get()
+        # Never without a default, as other threads might need it
+        with self.assertNumQueries(2):
+            self.carillon.save()
+        other = Carillon.objects.create(name="Other", default=True)
+        stale.volume = 5
+        stale.save(update_fields=["volume"])
+        self.assertEqual(Carillon.get_default(), other)
+        self.assertEqual(Carillon.objects.filter(default=True).count(), 1)
 
     def test_change_port(self):
         old = self.carillon.port
@@ -155,6 +224,22 @@ class StrikerTestCase(CarillonTestCase):
             Striker.run_checks()
         play.assert_called_once()
 
+    def test_broken_rule_does_not_silence_others(self):
+        striker = self.create_striker(
+            self.create_song(SongTestCase.NOTES), carillon=self.carillon
+        )
+        condition = {"type": "event_rank", "comparator": "eq", "rank": "FEAST"}
+        Rule.objects.create(
+            name="Feast", striker=striker, priority=1, condition=condition
+        )
+        with (
+            patch("directorium.Directorium.get", side_effect=OSError("offline")),
+            patch.object(Carillon, "play") as play,
+            self.assertLogs("carillon.models.striker", "ERROR"),
+        ):
+            striker.check_rules()
+        play.assert_called_once()
+
     def test_without_carillon(self):
         self.create_striker(self.create_song(SongTestCase.NOTES)).check_rules()
 
@@ -212,6 +297,26 @@ class ViewTestCase(CarillonTestCase):
             with self.subTest(name=name):
                 response = self.client.get(reverse(f"carillon:{name}", args=args))
                 self.assertEqual(response.status_code, 200)
+
+    def test_delete(self):
+        song = self.create_song(SongTestCase.NOTES)
+        striker = Striker.objects.create(name="Used striker", carillon=self.carillon)
+        rule = Rule.objects.create(name="Used rule", striker=striker, song=song)
+        song_url = reverse("carillon:songs:delete", args=[song.pk])
+        carillon_url = reverse("carillon:carillons:delete", args=[self.carillon.pk])
+        self.assertContains(self.client.post(song_url), rule.name)
+        self.assertContains(self.client.post(carillon_url), striker.name)
+        striker.delete()
+        self.assertEqual(self.client.post(song_url).status_code, 302)
+        self.assertEqual(self.client.post(carillon_url).status_code, 302)
+        self.assertFalse(Song.objects.exists() or Carillon.objects.exists())
+
+    def test_login_redirect(self):
+        self.user.set_password("password")
+        self.user.save()
+        data = {"username": "user", "password": "password"}
+        response = Client().post(reverse("login"), data)
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
 
     def test_volume(self):
         response = self.post("carillons:set_volume", self.carillon.pk, volume="50")
