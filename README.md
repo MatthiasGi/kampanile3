@@ -48,6 +48,14 @@ python manage.py runserver 0.0.0.0:8000
 Without an MQTT broker, the server logs a `ConnectionRefusedError` on startup
 but keeps running. Set `MQTT_HOST = None` to disable MQTT.
 
+### Home Assistant
+
+Kampanile announces itself via
+[MQTT discovery](https://www.home-assistant.io/integrations/mqtt/), so its
+entities appear in Home Assistant automatically. They become unavailable if
+Kampanile loses its connection. Each active GPIO input is published as an event
+entity; select its type, e.g. doorbell, in the settings of the input.
+
 ### User interface
 
 Use Bootstrap classes first and put custom styles into

@@ -47,5 +47,8 @@
 
     <dt class="col-sm-3">{% trans "Behaviour" %}</dt>
     <dd class="col-sm-9">{{ input.get_behaviour_display }}</dd>
+
+    <dt class="col-sm-3">{% trans "Type in Home Assistant" %}</dt>
+    <dd class="col-sm-9">{{ input.get_event_class_display }}</dd>
   </dl>
 {% endblock %}

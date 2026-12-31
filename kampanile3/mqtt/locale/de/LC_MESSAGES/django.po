@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-27 19:26+0100\n"
+"POT-Creation-Date: 2026-12-31 07:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,30 +16,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: mqtt/lib/jukebox.py:45
+#: mqtt/lib/jukebox.py:40
 msgid "Song"
 msgstr "Stück"
 
-#: mqtt/lib/jukebox.py:69
+#: mqtt/lib/jukebox.py:78
 msgid "Play selected song"
 msgstr "Ausgewähltes Stück spielen"
 
-#: mqtt/lib/jukebox.py:89
+#: mqtt/lib/jukebox.py:97
 msgid "Stop"
 msgstr "Stop"
 
-#: mqtt/lib/jukebox.py:109
+#: mqtt/lib/jukebox.py:116
 msgid "Play priority"
 msgstr "Wiedergabepriorität"
 
-#: mqtt/lib/state_sensors.py:29
+#: mqtt/lib/state_sensors.py:28
 msgid "Playing"
 msgstr "Spielt"
 
-#: mqtt/lib/state_sensors.py:48
+#: mqtt/lib/state_sensors.py:53
 msgid "Active"
 msgstr "Aktiv"
 
-#: mqtt/lib/state_sensors.py:83
+#: mqtt/lib/state_sensors.py:84
 msgid "Volume"
 msgstr "Lautstärke"

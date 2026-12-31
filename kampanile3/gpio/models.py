@@ -26,6 +26,12 @@ class Input(models.Model):
         UP = "U", _("Pull-up resistor")
         DOWN = "D", _("Pull-down resistor")
 
+    class EventClass(models.TextChoices):
+        """Setting for how the input is presented in Home Assistant."""
+
+        BUTTON = "button", _("Button")
+        DOORBELL = "doorbell", _("Doorbell")
+
     name = models.CharField(
         max_length=255,
         verbose_name=_("Name"),
@@ -101,6 +107,15 @@ class Input(models.Model):
         help_text=_("Which trigger should call the striker?"),
     )
     """The behaviour for triggering this input."""
+
+    event_class = models.CharField(
+        max_length=20,
+        choices=EventClass,
+        default=EventClass.BUTTON,
+        verbose_name=_("Type in Home Assistant"),
+        help_text=_("As what should this input be shown in Home Assistant?"),
+    )
+    """The device class of the event entity that is published via MQTT."""
 
     def trigger(self):
         """Trigger the striker associated with this input."""

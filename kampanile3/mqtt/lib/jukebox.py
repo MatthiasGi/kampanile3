@@ -2,7 +2,6 @@
 
 from django.db.models.signals import post_delete, post_save
 from django.utils.translation import gettext
-from ha_mqtt_discoverable import Settings
 from ha_mqtt_discoverable.sensors import (
     Button,
     ButtonInfo,
@@ -27,27 +26,22 @@ class Jukebox(Module):
         self._init_stop_button()
         self._init_priority_number()
 
-        def update_song_list(**kwargs):
-            from carillon.models import Song
+        from carillon.models import Song
 
-            if kwargs.get("sender") != Song:
-                return
-            self._init_song_select()
-
-        post_save.connect(update_song_list)
-        post_delete.connect(update_song_list)
+        # Django only keeps weak references by default, the receivers would be
+        # lost immediately.
+        post_save.connect(self._update_songs, sender=Song, weak=False)
+        post_delete.connect(self._update_songs, sender=Song, weak=False)
 
     def _init_song_select(self):
         from carillon.models import Song
 
-        songs = Song.objects.values_list("name", flat=True)
         info = SelectInfo(
             name=gettext("Song"),
-            options=songs,
+            options=[],
             device=self.device,
-            unique_id="song_selection",
+            unique_id=self.unique_id("song_selection"),
         )
-        settings = Settings(mqtt=self.mqtt_settings, entity=info)
 
         def on_change(client: Client, userdata, message: MQTTMessage):
             song_name = message.payload.decode()
@@ -58,19 +52,33 @@ class Jukebox(Module):
             except Song.DoesNotExist:
                 self._selected_song = None
 
-        self.song_select = Select(settings, on_change)
+        self.song_select = Select(self.settings_for(info), on_change, retain=True)
+        self.announce(self.song_select)
+        self._update_songs()
+
+    def _update_songs(self, **kwargs):
+        """Publish the current songs, but keep the selection if possible."""
+        from carillon.models import Song
+
+        songs = list(Song.objects.all())
+        selected_pk = self._selected_song.pk if self._selected_song else None
+        # Reloading the selection, as the song might have been renamed
+        self._selected_song = next(
+            (song for song in songs if song.pk == selected_pk),
+            songs[0] if songs else None,
+        )
+
+        self.song_select._entity.options = [song.name for song in songs]
         self.song_select.write_config()
-        if songs:
-            self.song_select.select_option(songs[0])
-            self._selected_song = Song.objects.get(name=songs[0])
+        if self._selected_song:
+            self.song_select.select_option(self._selected_song.name)
 
     def _init_play_button(self):
         info = ButtonInfo(
             name=gettext("Play selected song"),
             device=self.device,
-            unique_id="play_selected_song",
+            unique_id=self.unique_id("play_selected_song"),
         )
-        settings = Settings(mqtt=self.mqtt_settings, entity=info)
 
         def on_press(client: Client, userdata, message: MQTTMessage):
             if message.payload.decode() == "PRESS" and self._selected_song:
@@ -81,16 +89,15 @@ class Jukebox(Module):
                     return
                 carillon.play(self._selected_song.midi, priority=self._priority)
 
-        self.play_button = Button(settings, on_press)
-        self.play_button.write_config()
+        self.play_button = Button(self.settings_for(info), on_press)
+        self.announce(self.play_button)
 
     def _init_stop_button(self):
         info = ButtonInfo(
             name=gettext("Stop"),
             device=self.device,
-            unique_id="stop_playing_song",
+            unique_id=self.unique_id("stop_playing_song"),
         )
-        settings = Settings(mqtt=self.mqtt_settings, entity=info)
 
         def on_press(client: Client, userdata, message: MQTTMessage):
             if message.payload.decode() == "PRESS":
@@ -101,19 +108,18 @@ class Jukebox(Module):
                     return
                 carillon.stop()
 
-        self.stop_button = Button(settings, on_press)
-        self.stop_button.write_config()
+        self.stop_button = Button(self.settings_for(info), on_press)
+        self.announce(self.stop_button)
 
     def _init_priority_number(self):
         info = NumberInfo(
             name=gettext("Play priority"),
             device=self.device,
-            unique_id="play_priority",
+            unique_id=self.unique_id("play_priority"),
             min=-100,
             max=100,
             step=1,
         )
-        settings = Settings(mqtt=self.mqtt_settings, entity=info)
 
         def on_change(client: Client, userdata, message: MQTTMessage):
             try:
@@ -123,5 +129,6 @@ class Jukebox(Module):
             except ValueError:
                 pass
 
-        self.priority_number = Number(settings, on_change)
+        self.priority_number = Number(self.settings_for(info), on_change, retain=True)
+        self.announce(self.priority_number)
         self.priority_number.set_value(0)

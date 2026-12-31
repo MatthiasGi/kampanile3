@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:56+0100\n"
+"POT-Creation-Date: 2026-12-31 07:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,29 +50,37 @@ msgstr "Pull-Up-Widerstand"
 msgid "Pull-down resistor"
 msgstr "Pull-Down-Widerstand"
 
-#: gpio/models.py:31 gpio/templates/gpio/input_list.html:16
+#: gpio/models.py:32
+msgid "Button"
+msgstr "Taster"
+
+#: gpio/models.py:33
+msgid "Doorbell"
+msgstr "Türklingel"
+
+#: gpio/models.py:37 gpio/templates/gpio/input_list.html:16
 msgid "Name"
 msgstr "Name"
 
-#: gpio/models.py:37
+#: gpio/models.py:43
 msgid "I/O-Pin"
 msgstr "I/O-Pin"
 
-#: gpio/models.py:45 gpio/templates/gpio/input_detail.html:20
+#: gpio/models.py:51 gpio/templates/gpio/input_detail.html:20
 #: gpio/templates/gpio/input_detail.html:23
 #: gpio/templates/gpio/input_list.html:31
 msgid "Active"
 msgstr "Aktiv"
 
-#: gpio/models.py:46
+#: gpio/models.py:52
 msgid "Whether this input is active and should be monitored."
 msgstr "Ob dieser Eingang aktiv ist und überwacht werden soll."
 
-#: gpio/models.py:52 gpio/templates/gpio/input_detail.html:30
+#: gpio/models.py:58 gpio/templates/gpio/input_detail.html:30
 msgid "Error"
 msgstr "Fehler"
 
-#: gpio/models.py:56
+#: gpio/models.py:62
 msgid ""
 "An error message if there is an issue with this input. Will be cleared when "
 "the input is set active."
@@ -80,50 +88,58 @@ msgstr ""
 "Eine Fehlermeldung, wenn es ein Problem mit diesem Eingang gibt. Wird "
 "gelöscht, wenn der Eingang auf aktiv gesetzt wird."
 
-#: gpio/models.py:65 gpio/templates/gpio/input_detail.html:34
+#: gpio/models.py:71 gpio/templates/gpio/input_detail.html:34
 msgid "Pull resistor"
 msgstr "Pull-Widerstand"
 
-#: gpio/models.py:66
+#: gpio/models.py:72
 msgid "The internal pull resistor for the input pin."
 msgstr "Der interne Pull-Widerstand für den Eingangspin."
 
-#: gpio/models.py:72
+#: gpio/models.py:78
 msgid "Debounce"
 msgstr "Entprellen"
 
-#: gpio/models.py:73
+#: gpio/models.py:79
 msgid "Whether to apply debouncing to the input signal."
 msgstr "Ob für das Eingangssignal eine Entprellung angewendet werden soll."
 
-#: gpio/models.py:79
+#: gpio/models.py:85
 msgid "Deadtime (ms)"
 msgstr "Totzeit (ms)"
 
-#: gpio/models.py:81
+#: gpio/models.py:87
 msgid "Time after a trigger during which no new triggers will be accepted."
 msgstr ""
 "Zeit nach einem Auslöser, während der keine neuen Auslöser akzeptiert werden."
 
-#: gpio/models.py:89 gpio/templates/gpio/input_detail.html:37
+#: gpio/models.py:95 gpio/templates/gpio/input_detail.html:37
 #: gpio/templates/gpio/input_list.html:21
 msgid "Striker"
 msgstr "Schlagwerk"
 
-#: gpio/models.py:100 gpio/templates/gpio/input_detail.html:48
+#: gpio/models.py:106 gpio/templates/gpio/input_detail.html:48
 #: gpio/templates/gpio/input_list.html:22
 msgid "Behaviour"
 msgstr "Verhalten"
 
-#: gpio/models.py:101
+#: gpio/models.py:107
 msgid "Which trigger should call the striker?"
 msgstr "Welcher Auslöser soll das Schlagwerk betätigen?"
 
-#: gpio/models.py:144
+#: gpio/models.py:115 gpio/templates/gpio/input_detail.html:51
+msgid "Type in Home Assistant"
+msgstr "Typ in Home Assistant"
+
+#: gpio/models.py:116
+msgid "As what should this input be shown in Home Assistant?"
+msgstr "Als was soll dieser Eingang in Home Assistant erscheinen?"
+
+#: gpio/models.py:159
 msgid "Input"
 msgstr "Eingang"
 
-#: gpio/models.py:145 gpio/views.py:18
+#: gpio/models.py:160 gpio/views.py:18
 msgid "Inputs"
 msgstr "Eingänge"
 
