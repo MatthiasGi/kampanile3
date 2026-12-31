@@ -48,12 +48,14 @@
               {{ user.username }}
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href="{% url 'password_change' %}">
-                  <span class="mdi mdi-lock"></span>
-                  {% trans "Change password" %}
-                </a>
-              </li>
+              {% if not request.META.HTTP_REMOTE_USER %}
+                <li>
+                  <a class="dropdown-item" href="{% url 'password_change' %}">
+                    <span class="mdi mdi-lock"></span>
+                    {% trans "Change password" %}
+                  </a>
+                </li>
+              {% endif %}
               {% if user.is_superuser %}
                 <li>
                   <a class="dropdown-item" href="{% url 'admin:index' %}">

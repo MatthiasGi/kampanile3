@@ -28,6 +28,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "frontend.authelia.AutheliaMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -123,6 +124,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "django.contrib.auth.backends.RemoteUserBackend",
+]
+
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
@@ -130,7 +136,9 @@ LOGOUT_REDIRECT_URL = "/"
 # settings
 DIRECTORIUM = Directorium.from_cache()
 
-# Default settings to not use GPIO and MQTT
+# Default settings to not use Authelia, GPIO and MQTT
+AUTHELIA_URL = None
+AUTHELIA_PROXY = None
 MQTT_HOST = None
 MQTT_PORT = 1883
 MQTT_USERNAME = None
