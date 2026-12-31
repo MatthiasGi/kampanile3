@@ -1,3 +1,5 @@
+import logging
+
 import mido
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -6,10 +8,17 @@ from frontend.forms import HorizontalModelForm
 from .models import Carillon, Rule, Song, Striker
 from .widgets import RuleConditionWidget
 
+logger = logging.getLogger(__name__)
+
 
 def get_midi_ports():
     yield ("", "---------")
-    for port in mido.get_output_names():
+    try:
+        ports = mido.get_output_names()
+    except Exception:  # rtmidi has its own errors if there is no MIDI system
+        logger.exception("The MIDI ports could not be listed")
+        ports = []
+    for port in ports:
         yield (port, port)
 
 
