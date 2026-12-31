@@ -1,9 +1,13 @@
+import logging
+
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .carillon import Carillon
+
+logger = logging.getLogger(__name__)
 
 
 class Striker(models.Model):
@@ -64,7 +68,7 @@ class Striker(models.Model):
             messages += rule.midi
             if rule.cancel_following:
                 break
-        if messages:
+        if messages and self.carillon:
             self.carillon.play(messages, priority=self.priority)
 
     def get_absolute_url(self) -> str:
@@ -92,7 +96,11 @@ class Striker(models.Model):
     def run_checks() -> None:
         """Check all strikers that should check for rules to play now."""
         for striker in Striker.get_checkable():
-            striker.check_rules()
+            try:
+                striker.check_rules()
+            except Exception:
+                # One broken striker must not silence the others
+                logger.exception("Striker %s could not be checked", striker.pk)
 
     class Meta:
         verbose_name = _("Striker")

@@ -14,8 +14,8 @@ The tools are managed by [mise](https://mise.jdx.dev), which also creates and
 activates the virtual environment. Compiling the translations requires
 `gettext`.
 
-Loading the sample data requires a MIDI output. On macOS, enable the IAC driver
-in the MIDI Studio of the Audio MIDI Setup.
+Playing songs requires a MIDI output. On macOS, enable the IAC driver in the MIDI
+Studio of the Audio MIDI Setup.
 
 To start development, run the following commands:
 
@@ -45,8 +45,8 @@ Then adjust `kampanile3/settings/local.py` to your needs and run the server:
 python manage.py runserver 0.0.0.0:8000
 ```
 
-Without an MQTT broker, the server logs a `ConnectionRefusedError` on startup
-but keeps running. Set `MQTT_HOST = None` to disable MQTT.
+Without an MQTT broker, the server logs a warning and retries every 30 seconds.
+Set `MQTT_HOST = None` to disable MQTT.
 
 ### Home Assistant
 

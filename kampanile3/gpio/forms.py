@@ -1,9 +1,6 @@
 import microcontroller
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Field, Layout
 from django import forms
-from django.urls import reverse
-from frontend.forms import FormAction
+from frontend.forms import HorizontalModelForm
 
 from .models import Input
 
@@ -17,8 +14,10 @@ def get_board_pins():
             yield (pin, pin)
 
 
-class InputForm(forms.ModelForm):
+class InputForm(HorizontalModelForm):
     """This form allows the user to select a board pin from available pins."""
+
+    list_url = "gpio:inputs:list"
 
     pin = forms.ChoiceField(
         widget=forms.Select,
@@ -39,26 +38,3 @@ class InputForm(forms.ModelForm):
             "behaviour",
             "event_class",
         ]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_class = "form-horizontal"
-        self.helper.label_class = "col-sm-2"
-        self.helper.field_class = "col-sm-10"
-        if self.instance.pk:
-            url = self.instance.get_absolute_url()
-        else:
-            url = reverse("gpio:inputs:list")
-        self.helper.layout = Layout(
-            Field("name"),
-            Field("pin"),
-            Field("active"),
-            Field("pull"),
-            Field("debounce"),
-            Field("deadtime"),
-            Field("striker"),
-            Field("behaviour"),
-            Field("event_class"),
-            FormAction(cancel_url=url),
-        )

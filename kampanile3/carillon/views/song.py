@@ -1,17 +1,13 @@
-import json
-
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext as _
-from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
 from ..forms import SongForm
 from ..models import Carillon, Song
+from .json_view import json_view
 
 
 class SongListView(LoginRequiredMixin, ListView):
@@ -97,19 +93,13 @@ class SongDeleteView(LoginRequiredMixin, DeleteView):
         return context
 
 
-@login_required
-@csrf_exempt
-def play_view(request, pk):
+@json_view
+def play_view(request, pk, data):
     """Simple view to play a song on a specific carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        song = get_object_or_404(Song, pk=pk)
-        data = json.loads(request.body)
-        carillon = get_object_or_404(Carillon, pk=data.get("carillon_id"))
-        return JsonResponse(
-            {"success": carillon.play(song.midi), "carillon_id": pk, "song_id": song.pk}
-        )
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    song = get_object_or_404(Song, pk=pk)
+    carillon = get_object_or_404(Carillon, pk=data.get("carillon_id"))
+    result = {"carillon_id": carillon.pk, "song_id": song.pk}
+    if not carillon.play(song.midi):
+        result["success"] = False
+        result["error"] = _("The carillon is not active or already playing.")
+    return result

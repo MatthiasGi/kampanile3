@@ -13,6 +13,8 @@ ExecStart=<PROJECTDIR>/.venv/bin/gunicorn \
           --workers 1 \
           --bind unix:/run/gunicorn.sock \
           kampanile3.wsgi:application
+Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

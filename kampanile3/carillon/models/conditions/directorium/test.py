@@ -1,9 +1,10 @@
 from datetime import date
+from unittest.mock import MagicMock
 
 from directorium.directorium import Directorium, Season
 from directorium.event import Rank
 from directorium.utils import easter
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from .. import build_condition
 
@@ -39,19 +40,19 @@ class ConditionTestCase(TestCase):
         self.assertFalse(build_condition(data).is_valid)
 
     def test_event_rank_condition_is_met(self):
-        current_rank = Directorium.from_request().get()[0].rank
-        data = {"type": "event_rank", "rank": current_rank.name, "comparator": "eq"}
-        self.assertTrue(build_condition(data).is_met)
-        if current_rank != Rank.NONE:
-            data["comparator"] = "gt"
-            self.assertFalse(build_condition(data).is_met)
-            data["rank"] = "NONE"
-            self.assertTrue(build_condition(data).is_met)
-        else:
-            data["comparator"] = "lt"
-            self.assertFalse(build_condition(data).is_met)
-            data["rank"] = "SOLEMNITY"
-            self.assertTrue(build_condition(data).is_met)
+        directorium = MagicMock()
+        directorium.get.return_value = [MagicMock(rank=Rank.FEAST)]
+        with override_settings(DIRECTORIUM=directorium):
+            for comparator, rank, expected in (
+                ("eq", "FEAST", True),
+                ("gt", "FEAST", False),
+                ("gt", "NONE", True),
+                ("lt", "FEAST", False),
+                ("lt", "SOLEMNITY", True),
+            ):
+                data = {"type": "event_rank", "rank": rank, "comparator": comparator}
+                with self.subTest(comparator=comparator, rank=rank):
+                    self.assertEqual(build_condition(data).is_met, expected)
 
     def test_build_event_title_condition(self):
         data = {"type": "event_title"}
@@ -60,11 +61,14 @@ class ConditionTestCase(TestCase):
         self.assertTrue(build_condition(data).is_valid)
 
     def test_event_title_condition_is_met(self):
-        current_title = Directorium.from_request().get()[0].title
-        data = {"type": "event_title", "title": current_title}
-        self.assertTrue(build_condition(data).is_met)
-        data["title"] = "Some Nonexistent Title"
-        self.assertFalse(build_condition(data).is_met)
+        event = MagicMock(title="Christmas")
+        directorium = MagicMock()
+        directorium.get.return_value = [event]
+        with override_settings(DIRECTORIUM=directorium):
+            data = {"type": "event_title", "title": "christmas"}
+            self.assertTrue(build_condition(data).is_met)
+            data["title"] = "Some Nonexistent Title"
+            self.assertFalse(build_condition(data).is_met)
 
     def test_build_easter_offset_condition(self):
         data = {"type": "easter_offset", "comparator": "eq"}

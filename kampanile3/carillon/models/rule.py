@@ -1,4 +1,5 @@
 import mido
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -10,7 +11,10 @@ from .striker import Striker
 
 
 def validate_rule_condition(value):
-    build_condition(value).validate()
+    try:
+        build_condition(value).validate()
+    except (AttributeError, TypeError, ValueError) as e:
+        raise ValidationError(str(e)) from e
 
 
 class Rule(models.Model):

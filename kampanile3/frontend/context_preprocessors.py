@@ -38,6 +38,4 @@ def modules(request):
 def resolver(request):
     return {
         "app_name": request.resolver_match.app_name,
-        "url_name": request.resolver_match.url_name,
-        "namespace": request.resolver_match.namespace,
     }

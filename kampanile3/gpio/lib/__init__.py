@@ -6,6 +6,7 @@ database. It sets up a background thread that continuously checks the state of
 the input pins and triggers associated actions when a change is detected.
 """
 
+import logging
 import time
 from threading import Thread
 
@@ -16,6 +17,8 @@ from django.utils.translation import gettext as _
 
 from ..models import Input
 from .pin import Pin
+
+logger = logging.getLogger(__name__)
 
 INPUT_PINS = {}
 
@@ -48,14 +51,20 @@ def load_inputs():
     # Add new pins and update existing ones
     for input in inputs:
         id = input.board_pin.id
-        if id not in INPUT_PINS:
-            INPUT_PINS[id] = Pin(input)
-        INPUT_PINS[id].update_settings()
+        pin = INPUT_PINS.get(id) or Pin(input)
+        pin.update_settings()
+        INPUT_PINS[id] = pin  # Only now, as it is checked by another thread
 
 
 def check_inputs():
-    for pin in INPUT_PINS.values():
-        pin.check()
+    # Copied, as saving an input changes the pins from another thread
+    for pin in list(INPUT_PINS.values()):
+        try:
+            pin.check()
+        except Exception:
+            # Otherwise the thread would die and no input would be monitored
+            logger.exception("Input %s could not be checked", pin.input.pk)
+            time.sleep(1)  # Don't flood the log if the error persists
 
 
 def init_thread():

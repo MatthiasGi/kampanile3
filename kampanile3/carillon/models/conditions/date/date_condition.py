@@ -9,11 +9,14 @@ from ..comparator_condition import ComparatorCondition
 class DateCondition(ComparatorCondition):
     """A condition that compares the current date with a specified date using a comparator."""
 
+    # Only day and month matter. In a leap year, February 29th always exists.
+    YEAR = 2000
+
     @property
-    def date(self) -> str | None:
+    def date(self) -> date | None:
         try:
             return normalize_date(
-                date.today().year, self.data.get("month"), self.data.get("day")
+                self.YEAR, self.data.get("month"), self.data.get("day")
             )
         except (TypeError, ValueError):
             return None
@@ -25,7 +28,7 @@ class DateCondition(ComparatorCondition):
 
     @property
     def left_operand(self) -> date:
-        return date.today()
+        return date.today().replace(year=self.YEAR)
 
     @property
     def right_operand(self) -> date:

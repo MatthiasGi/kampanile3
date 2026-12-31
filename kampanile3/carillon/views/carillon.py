@@ -1,17 +1,14 @@
-import json
-
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
+from django.core.exceptions import BadRequest
 from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext as _
-from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
 from ..forms import CarillonForm
 from ..models import Carillon
+from .json_view import json_view
 
 
 class CarillonListView(LoginRequiredMixin, ListView):
@@ -95,93 +92,55 @@ class CarillonDeleteView(LoginRequiredMixin, DeleteView):
         return context
 
 
-@login_required
-@csrf_exempt
-def hit_note_view(request, pk):
+def _midi_value(data, key):
+    """Read a value from the data that has to be valid in a MIDI message."""
+    try:
+        value = int(data.get(key))
+    except (TypeError, ValueError):
+        value = None
+    if value is None or not 0 <= value <= 127:
+        raise BadRequest(f"{key.capitalize()} must be between 0 and 127")
+    return value
+
+
+@json_view
+def hit_note_view(request, pk, data):
     """Simple view to hit a note on a specific carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        carillon = get_object_or_404(Carillon, pk=pk)
-        note = int(json.loads(request.body).get("note"))
-        if note is None:
-            return JsonResponse({"error": "Note parameter is required"}, status=400)
-        if not (0 <= note <= 127):
-            return JsonResponse({"error": "Note must be between 0 and 127"}, status=400)
-        carillon.hit(note)
-        return JsonResponse({"success": True, "carillon_id": pk, "note": note})
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    carillon = get_object_or_404(Carillon, pk=pk)
+    note = _midi_value(data, "note")
+    carillon.hit(note)
+    return {"carillon_id": pk, "note": note}
 
 
-@login_required
-@csrf_exempt
-def stop_view(request, pk):
+@json_view
+def stop_view(request, pk, data):
     """Simple view to stop the current song on a specific carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        carillon = get_object_or_404(Carillon, pk=pk)
-        carillon.stop()
-        return JsonResponse({"success": True, "carillon_id": pk})
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    get_object_or_404(Carillon, pk=pk).stop()
+    return {"carillon_id": pk}
 
 
-@login_required
-@csrf_exempt
-def set_volume_view(request, pk):
+@json_view
+def set_volume_view(request, pk, data):
     """Simple view to set the volume on a specific carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        carillon = get_object_or_404(Carillon, pk=pk)
-        volume = int(json.loads(request.body).get("volume"))
-        if volume is None:
-            return JsonResponse({"error": "Volume parameter is required"}, status=400)
-        if not (0 <= volume <= 127):
-            return JsonResponse(
-                {"error": "Volume must be between 0 and 127"}, status=400
-            )
-        carillon.volume = volume
-        carillon.save()
-        return JsonResponse({"success": True, "carillon_id": pk, "volume": volume})
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    carillon = get_object_or_404(Carillon, pk=pk)
+    carillon.volume = _midi_value(data, "volume")
+    carillon.save()
+    return {"carillon_id": pk, "volume": carillon.volume}
 
 
-@login_required
-@csrf_exempt
-def set_default_view(request, pk):
+@json_view
+def set_default_view(request, pk, data):
     """Simple view to set a carillon as the default carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        carillon = get_object_or_404(Carillon, pk=pk)
-        carillon.default = True
-        carillon.save()
-        return JsonResponse({"success": True, "carillon_id": pk})
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    carillon = get_object_or_404(Carillon, pk=pk)
+    carillon.default = True
+    carillon.save()
+    return {"carillon_id": pk}
 
 
-@login_required
-@csrf_exempt
-def toggle_active_view(request, pk):
+@json_view
+def toggle_active_view(request, pk, data):
     """Simple view to toggle the active state of a carillon."""
-    if request.method != "POST":
-        return JsonResponse({"error": "Only POST method allowed"}, status=405)
-
-    try:
-        carillon = get_object_or_404(Carillon, pk=pk)
-        carillon.active = not carillon.active
-        carillon.save()
-        return JsonResponse(
-            {"success": True, "carillon_id": pk, "active": carillon.active}
-        )
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+    carillon = get_object_or_404(Carillon, pk=pk)
+    carillon.active = not carillon.active
+    carillon.save()
+    return {"carillon_id": pk, "active": carillon.active}

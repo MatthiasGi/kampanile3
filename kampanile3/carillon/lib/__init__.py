@@ -1,18 +1,23 @@
+import logging
 import time
 from threading import Thread
 
-import schedule
-
 from ..models import Striker
+
+logger = logging.getLogger(__name__)
 
 
 def init_schedule():
-    schedule.every().minute.at(":00").do(Striker.run_checks)
+    """Check all strikers at the beginning of every minute."""
 
     def loop():
         while True:
-            schedule.run_pending()
-            time.sleep(1)
+            # Slightly late, as waking up too early would check the old minute
+            time.sleep(60 - time.time() % 60 + 0.05)
+            try:
+                Striker.run_checks()
+            except Exception:
+                # Otherwise the thread would die and no bell would ring again
+                logger.exception("The strikers could not be checked")
 
-    thread = Thread(target=loop, daemon=True)
-    thread.start()
+    Thread(target=loop, daemon=True).start()

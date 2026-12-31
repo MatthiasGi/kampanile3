@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:09+0000\n"
+"POT-Creation-Date: 2026-12-31 08:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,19 +16,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: mqtt/lib/jukebox.py:40
+#: mqtt/lib/jukebox.py:39
 msgid "Song"
 msgstr "Stück"
 
-#: mqtt/lib/jukebox.py:78
+#: mqtt/lib/jukebox.py:77
 msgid "Play selected song"
 msgstr "Ausgewähltes Stück spielen"
 
-#: mqtt/lib/jukebox.py:97
+#: mqtt/lib/jukebox.py:96
 msgid "Stop"
 msgstr "Stop"
 
-#: mqtt/lib/jukebox.py:116
+#: mqtt/lib/jukebox.py:115
 msgid "Play priority"
 msgstr "Wiedergabepriorität"
 

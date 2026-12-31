@@ -1,9 +1,7 @@
 import mido
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Field, Layout
 from django import forms
-from django.urls import reverse
-from frontend.forms import FormAction
+from django.utils.translation import gettext_lazy as _
+from frontend.forms import HorizontalModelForm
 
 from .models import Carillon, Rule, Song, Striker
 from .widgets import RuleConditionWidget
@@ -15,8 +13,10 @@ def get_midi_ports():
         yield (port, port)
 
 
-class CarillonForm(forms.ModelForm):
+class CarillonForm(HorizontalModelForm):
     """This form allows the user to select a MIDI port from available ports."""
+
+    list_url = "carillon:carillons:list"
 
     port_name = forms.ChoiceField(
         widget=forms.Select,
@@ -30,76 +30,56 @@ class CarillonForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_class = "form-horizontal"
-        self.helper.label_class = "col-sm-2"
-        self.helper.field_class = "col-sm-10"
-        if self.instance.pk:
-            url = self.instance.get_absolute_url()
-        else:
-            url = reverse("carillon:carillons:list")
-        self.helper.layout = Layout(
-            Field("name"),
-            Field("port_name"),
-            Field("active"),
-            Field("default"),
-            Field("volume"),
-            FormAction(cancel_url=url),
-        )
+        # Keep the saved port, even if it is not available at the moment
+        saved = (self.instance.port_name, self.instance.port_name)
+        choices = list(get_midi_ports())
+        if saved[0] and saved not in choices:
+            choices.append(saved)
+        self.fields["port_name"].choices = choices
 
 
-class StrikerForm(forms.ModelForm):
+class StrikerForm(HorizontalModelForm):
+    list_url = "carillon:strikers:list"
+
     class Meta:
         model = Striker
-        fields = ["name", "carillon", "priority", "check_type"]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_class = "form-horizontal"
-        self.helper.label_class = "col-sm-2"
-        self.helper.field_class = "col-sm-10"
-        if self.instance.pk:
-            url = self.instance.get_absolute_url()
-        else:
-            url = reverse("carillon:strikers:list")
-        self.helper.layout = Layout(
-            Field("name"),
-            Field("check_type"),
-            Field("carillon"),
-            Field("priority"),
-            FormAction(cancel_url=url),
-        )
+        fields = ["name", "check_type", "carillon", "priority"]
 
 
-class SongForm(forms.ModelForm):
+class SongForm(HorizontalModelForm):
     """Form for creating or updating a song."""
+
+    list_url = "carillon:songs:list"
 
     class Meta:
         model = Song
         fields = ["name", "slug", "file", "transpose", "tempo_multiplier"]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_class = "form-horizontal"
-        self.helper.label_class = "col-sm-2"
-        self.helper.field_class = "col-sm-10"
-        if self.instance.pk:
-            url = self.instance.get_absolute_url()
-        else:
-            url = reverse("carillon:songs:list")
-        self.helper.layout = Layout(
-            Field("name"),
-            Field("slug"),
-            Field("file"),
-            Field("transpose"),
-            Field("tempo_multiplier"),
-            FormAction(cancel_url=url),
-        )
+    def clean(self):
+        data = super().clean()
+        file = data.get("file")
+        if not file:
+            return data
+
+        try:
+            file.open("rb")
+            messages = mido.MidiFile(file=file)
+            notes = [msg.note for msg in messages if msg.type == "note_on"]
+        except Exception:  # mido raises all kinds of errors for broken files
+            notes = []
+        if not notes:
+            self.add_error("file", _("This is not a MIDI file containing notes."))
+            return data
+
+        transpose = data.get("transpose") or 0
+        if min(notes) + transpose < 0 or max(notes) + transpose > 127:
+            self.add_error(
+                "transpose", _("Some notes would be outside of the MIDI range.")
+            )
+        return data
 
 
-class RuleForm(forms.ModelForm):
+class RuleForm(HorizontalModelForm):
     class Meta:
         model = Rule
         fields = [
@@ -116,24 +96,9 @@ class RuleForm(forms.ModelForm):
             "striker": forms.HiddenInput(),
         }
 
-    def __init__(self, *args, **kwargs):
-        striker = kwargs.pop("striker", None)
+    def __init__(self, *args, striker=None, **kwargs):
+        self.striker = striker
         super().__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_class = "form-horizontal"
-        self.helper.label_class = "col-sm-2"
-        self.helper.field_class = "col-sm-10"
-        if self.instance.pk:
-            url = self.instance.get_absolute_url()
-        else:
-            url = striker.get_absolute_url()
-        self.helper.layout = Layout(
-            Field("striker"),
-            Field("name"),
-            Field("priority"),
-            Field("cancel_following"),
-            Field("condition"),
-            Field("song"),
-            Field("repeat"),
-            FormAction(cancel_url=url),
-        )
+
+    def get_cancel_url(self) -> str:
+        return (self.instance if self.instance.pk else self.striker).get_absolute_url()

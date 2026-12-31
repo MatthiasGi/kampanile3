@@ -1,4 +1,5 @@
 import mido
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -30,6 +31,7 @@ class Song(models.Model):
 
     tempo_multiplier = models.FloatField(
         default=1.0,
+        validators=[MinValueValidator(0.01)],
         verbose_name=_("Tempo Multiplier"),
         help_text=_(
             "A multiplier for the tempo of the song. This can be used to speed up or slow down the song."
@@ -48,12 +50,12 @@ class Song(models.Model):
         return mido.MidiFile(self.file.path)
 
     @property
-    def fileTempo(self) -> int | None:
-        """The tempo read from the file or `None` if not found."""
-        for msg in self.midiFile.tracks[0]:
+    def fileTempo(self) -> int:
+        """The first tempo in the file or the default of the MIDI standard."""
+        for msg in self.midiFile:
             if msg.type == "set_tempo":
                 return msg.tempo
-        return None
+        return mido.bpm2tempo(120)
 
     def bpm(self) -> float:
         """Returns the BPM (Beats Per Minute) of the song."""
@@ -66,13 +68,14 @@ class Song(models.Model):
         The returned list has already transposed notes and adjusted timing.
         """
         messages: list[mido.Message] = []
-        tempo = self.fileTempo / self.tempo_multiplier
-        for msg in self.midiFile.tracks[0]:
+        time = 0
+        # Iterating over the file merges all tracks and converts ticks to seconds
+        for msg in self.midiFile:
+            time += msg.time / self.tempo_multiplier
             if msg.type not in ("note_on", "note_off"):
                 continue
-            time = mido.tick2second(msg.time, self.midiFile.ticks_per_beat, tempo)
-            note = msg.note + self.transpose
-            messages.append(msg.copy(time=time, note=note))
+            messages.append(msg.copy(time=time, note=msg.note + self.transpose))
+            time = 0
         return messages
 
     def get_absolute_url(self):

@@ -20,8 +20,8 @@ class MqttConfig(AppConfig):
             def load():
                 time.sleep(3)  # Ensure that Django is fully started
 
-                from .lib import init_mqtt
+                from .lib import init_mqtt_thread
 
-                init_mqtt()
+                init_mqtt_thread()
 
             threading.Thread(target=load, daemon=True).start()
