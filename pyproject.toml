@@ -2,11 +2,12 @@
 name = "kampanile3"
 version = "0.0.1a1.dev1"
 description = "A customizable chime with web interface."
+requires-python = ">=3.11"
 keywords = ["kampanile", "chime", "bell", "ring", "midi"]
 dependencies = [
   "mido",
   "python-rtmidi",
-  "ha-mqtt-discoverable",
+  "ha-mqtt-discoverable>=0.26.1",
   "django",
   "django-split-settings",
   "django-npm",
