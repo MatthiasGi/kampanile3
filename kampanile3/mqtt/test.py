@@ -74,6 +74,10 @@ class MqttTestCase(TestCase):
     def create(self, module):
         return module(self.device, self.mqtt_settings)
 
+    def connect(self, entity, is_failure):
+        client = entity.mqtt_client
+        client.on_connect(client, None, None, MagicMock(is_failure=is_failure), None)
+
     def last(self, entity, topic="state_topic"):
         messages = [m for m in FakeClient.messages if m[0] == getattr(entity, topic)]
         return messages[-1] if messages else None
@@ -111,11 +115,20 @@ class StateSensorsTestCase(MqttTestCase):
         entity = self.sensors.volume_number
         entity.mqtt_client.subscribe.reset_mock()
         FakeClient.messages.clear()
-        entity.mqtt_client.on_connect(entity.mqtt_client, None, None, 0, None)
+        self.connect(entity, is_failure=False)
         self.assertEqual(self.last(entity, "availability_topic")[1], "online")
         self.assertEqual(self.config(entity)["unique_id"], "kampanile_volume")
         self.assertEqual(self.last(entity)[1:], (50, True))
         entity.mqtt_client.subscribe.assert_called_once()
+
+    def test_refused_connection(self):
+        entity = self.sensors.volume_number
+        entity.mqtt_client.subscribe.reset_mock()
+        FakeClient.messages.clear()
+        with self.assertLogs("mqtt.lib.module", "ERROR"):
+            self.connect(entity, is_failure=True)
+        self.assertEqual(FakeClient.messages, [])
+        entity.mqtt_client.subscribe.assert_not_called()
 
     def test_changes_are_published(self):
         self.carillon.volume = 80
@@ -202,7 +215,7 @@ class GPIOTestCase(MqttTestCase):
         self.assertEqual(self.event.config_topic.split("/")[1], "event")
         self.assertEqual(config["name"], "Bell")
         self.assertEqual(config["device_class"], "doorbell")
-        self.assertEqual(config["event_types"], ["press"])
+        self.assertEqual(config["event_types"], ["ring"])
         self.assertEqual(config["unique_id"], f"kampanile_gpio_{self.input.pk}")
 
     def test_trigger(self):
@@ -210,7 +223,7 @@ class GPIOTestCase(MqttTestCase):
             FakeClient.messages.clear()
             input_triggered.send(sender=Input, input=self.input)
             topic, payload, retain = self.last(self.event)
-            self.assertEqual(json.loads(payload), {"event_type": "press"})
+            self.assertEqual(json.loads(payload), {"event_type": "ring"})
             self.assertFalse(retain)
 
     def test_save_without_broker(self):
@@ -225,6 +238,13 @@ class GPIOTestCase(MqttTestCase):
         self.assertNotIn(input.pk, self.gpio._events)
         input.save()
         self.assertIn(input.pk, self.gpio._events)
+
+    def test_button(self):
+        self.input.event_class = Input.EventClass.BUTTON
+        self.input.save()
+        self.assertEqual(self.config(self.event)["event_types"], ["press"])
+        input_triggered.send(sender=Input, input=self.input)
+        self.assertEqual(json.loads(self.last(self.event)[1]), {"event_type": "press"})
 
     def test_rename(self):
         self.input.name = "Front door"

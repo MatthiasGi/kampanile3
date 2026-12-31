@@ -1,8 +1,11 @@
+import logging
 import time
 from abc import ABC, abstractmethod
 
 from django.conf import settings
 from ha_mqtt_discoverable import DeviceInfo, Discoverable, EntityInfo, Settings
+
+logger = logging.getLogger(__name__)
 
 # Seconds to wait for the broker to accept a connection
 CONNECT_TIMEOUT = 5
@@ -52,9 +55,13 @@ class Module(ABC):
             if entity.retain and entity.last_state is not None:
                 entity._update_state(entity.last_state, force_update=True)
 
-        def on_connect(*args):
+        def on_connect(client, userdata, flags, reason_code, properties):
+            if reason_code.is_failure:
+                # E.g. a wrong password, the client keeps trying to connect
+                logger.error("MQTT broker refused the connection: %s", reason_code)
+                return
             if library_on_connect:
-                library_on_connect(*args)
+                library_on_connect(client, userdata, flags, reason_code, properties)
             publish()
 
         client.on_connect = on_connect
