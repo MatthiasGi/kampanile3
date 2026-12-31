@@ -38,6 +38,10 @@ class Module(ABC):
         has accepted the connection.
         """
         client = entity.mqtt_client
+        # Otherwise an error while handling a message, e.g. a missing MIDI port,
+        # would end the connection of this entity for good.
+        client.suppress_exceptions = True
+        client.enable_logger()
         library_on_connect = client.on_connect
 
         def publish():

@@ -52,22 +52,18 @@
 {% block extra_body %}
 {{ block.super }}
 <script src="{% static "frontend/alert_helper.js" %}"></script>
+<script src="{% static "frontend/post_json.js" %}"></script>
 <script>
 document.querySelectorAll('.piano-container button').forEach(button => {
   button.addEventListener('click', function() {
     const note = this.getAttribute('data-note');
-    fetch(`{% url 'carillon:carillons:hit_note' carillon.pk %}`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({note: note})
-    })
-    .then(response => response.json())
+    postJson(`{% url 'carillon:carillons:hit_note' carillon.pk %}`, {note: note})
     .then(data => {
       let alert;
       if (data.success) {
         alert = generateAlert("{% blocktranslate %}Note played successfully!{% endblocktranslate %}", "success", 3000)
       } else {
-        alert = generateAlert(`{% blocktranslate with error=data.error %}Error playing note: ${ data.error }{% endblocktranslate %}`, "success", 3000)
+        alert = generateAlert(`{% blocktranslate with error=data.error %}Error playing note: ${ data.error }{% endblocktranslate %}`, "danger")
       }
       document.querySelector('.alert-placeholder').appendChild(alert);
     })
@@ -77,18 +73,13 @@ document.querySelectorAll('.piano-container button').forEach(button => {
 document.querySelectorAll('.volume-container button').forEach(button => {
   button.addEventListener('click', function() {
     const volume = this.getAttribute('data-volume');
-    fetch(`{% url 'carillon:carillons:set_volume' carillon.pk %}`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({volume: volume})
-    })
-    .then(response => response.json())
+    postJson(`{% url 'carillon:carillons:set_volume' carillon.pk %}`, {volume: volume})
     .then(data => {
       let alert;
       if (data.success) {
         alert = generateAlert("{% blocktranslate %}Volume set successfully!{% endblocktranslate %}", "success", 3000)
       } else {
-        alert = generateAlert(`{% blocktranslate with error=data.error %}Error setting volume: ${ data.error }{% endblocktranslate %}`, "success", 3000)
+        alert = generateAlert(`{% blocktranslate with error=data.error %}Error setting volume: ${ data.error }{% endblocktranslate %}`, "danger")
       }
       document.querySelector('.alert-placeholder').appendChild(alert);
     })

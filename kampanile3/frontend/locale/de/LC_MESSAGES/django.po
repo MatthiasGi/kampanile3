@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:56+0100\n"
+"POT-Creation-Date: 2026-12-31 08:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,11 +16,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: frontend/forms.py:7 frontend/templates/frontend/confirm_delete.html:10
+#: frontend/forms.py:10 frontend/templates/frontend/confirm_delete.html:10
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: frontend/forms.py:7
+#: frontend/forms.py:10
 msgid "Save"
 msgstr "Speichern"
 
@@ -173,9 +173,9 @@ msgid "Stop playing"
 msgstr "Wiedergabe stoppen"
 
 #: frontend/templates/frontend/index.html:165
-#: frontend/templates/frontend/index.html:186
-#: frontend/templates/frontend/index.html:205
-#: frontend/templates/frontend/index.html:220
+#: frontend/templates/frontend/index.html:181
+#: frontend/templates/frontend/index.html:195
+#: frontend/templates/frontend/index.html:206
 msgid "Error: ${ data.error }"
 msgstr "Fehler: ${ data.error }"
 

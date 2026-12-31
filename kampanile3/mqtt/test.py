@@ -5,12 +5,12 @@ from carillon.models import Carillon, Song
 from carillon.signals import carillon_play, carillon_stop
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import Signal
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from gpio.models import Input
 from gpio.signals import input_triggered
 from ha_mqtt_discoverable import DeviceInfo, Settings
 
-from .lib import Jukebox, StateSensors
+from .lib import Jukebox, StateSensors, init_mqtt_thread
 from .lib.gpio import GPIO
 
 
@@ -124,6 +124,24 @@ class StateSensorsTestCase(MqttTestCase):
         self.assertEqual(self.last(self.sensors.volume_number)[1:], (80, True))
         self.assertEqual(self.last(self.sensors.active_switch)[1:], ("OFF", True))
 
+    def test_invalid_volume_is_ignored(self):
+        client = self.sensors.volume_number.mqtt_client
+        on_change = client.message_callback_add.call_args.args[1]
+        for payload, expected in (("200", 50), ("-1", 50), ("a", 50), ("60", 60)):
+            on_change(None, None, MagicMock(payload=payload.encode()))
+            self.carillon.refresh_from_db()
+            self.assertEqual(self.carillon.volume, expected)
+
+    def test_simultaneous_changes_are_kept(self):
+        stale = Carillon.objects.get()
+        Carillon.objects.update(active=False)
+        client = self.sensors.volume_number.mqtt_client
+        on_change = client.message_callback_add.call_args.args[1]
+        with patch.object(Carillon, "get_default", return_value=stale):
+            on_change(None, None, MagicMock(payload=b"60"))
+        self.carillon.refresh_from_db()
+        self.assertEqual((self.carillon.active, self.carillon.volume), (False, 60))
+
     def test_playing(self):
         carillon_play.send(sender=Carillon, carillon=self.carillon, priority=0)
         self.assertEqual(self.last(self.sensors.playing_sensor)[1], "on")
@@ -195,6 +213,19 @@ class GPIOTestCase(MqttTestCase):
             self.assertEqual(json.loads(payload), {"event_type": "press"})
             self.assertFalse(retain)
 
+    def test_save_without_broker(self):
+        with (
+            patch(
+                "ha_mqtt_discoverable.Discoverable._connect_client",
+                side_effect=ConnectionRefusedError,
+            ),
+            self.assertLogs("mqtt.lib.gpio", "ERROR"),
+        ):
+            input = Input.objects.create(name="New")
+        self.assertNotIn(input.pk, self.gpio._events)
+        input.save()
+        self.assertIn(input.pk, self.gpio._events)
+
     def test_rename(self):
         self.input.name = "Front door"
         self.input.save()
@@ -206,3 +237,15 @@ class GPIOTestCase(MqttTestCase):
         self.input.save()
         self.assertEqual(self.gpio._events, {})
         self.assertEqual(self.last(self.event, "config_topic")[1:], ("", True))
+
+
+class ConnectTestCase(SimpleTestCase):
+    @patch("mqtt.lib.Thread")
+    @patch("mqtt.lib.time.sleep")
+    @patch("mqtt.lib.init_mqtt", side_effect=[ConnectionRefusedError, None])
+    def test_retry_until_broker_is_reachable(self, init_mqtt, sleep, thread):
+        init_mqtt_thread()
+        with self.assertLogs("mqtt.lib", "WARNING"):
+            thread.call_args.kwargs["target"]()
+        self.assertEqual(init_mqtt.call_count, 2)
+        sleep.assert_called_once()

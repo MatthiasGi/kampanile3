@@ -19,7 +19,6 @@ class Jukebox(Module):
     def init_sensors(self):
         self._selected_song = None
         self._priority = 0
-        self._tempo = 1.0
 
         self._init_song_select()
         self._init_play_button()
@@ -124,9 +123,9 @@ class Jukebox(Module):
         def on_change(client: Client, userdata, message: MQTTMessage):
             try:
                 priority = int(message.payload.decode())
-                self._priority = priority
                 self.priority_number.set_value(priority)
-            except ValueError:
+                self._priority = priority
+            except (ValueError, RuntimeError):  # Not a number or out of range
                 pass
 
         self.priority_number = Number(self.settings_for(info), on_change, retain=True)

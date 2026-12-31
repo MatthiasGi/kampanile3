@@ -143,7 +143,11 @@
 {% block extra_body %}
 {{ block.super }}
 <script src="{% static "frontend/alert_helper.js" %}"></script>
+<script src="{% static "frontend/post_json.js" %}"></script>
 <script>
+// 0 never exists, so the server answers with an error if there is no default
+const defaultCarillon = {{ default_carillon.id|default:0 }}
+
 document.getElementById("carillons-list").querySelectorAll("button").forEach(button => {
   button.addEventListener('click', event => {
     const carillonId = button.getAttribute('data-carillon')
@@ -153,11 +157,7 @@ document.getElementById("carillons-list").querySelectorAll("button").forEach(but
       `{% url "carillon:carillons:set_default" 1234 %}` :
       `{% url "carillon:carillons:toggle_active" 1234 %}`
     url = url.replace('1234', carillonId)
-    fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-    })
-    .then(response => response.json())
+    postJson(url)
     .then(data => {
       if (data.success) window.location.reload()
       else {
@@ -174,12 +174,7 @@ document.getElementById("songs-list").querySelectorAll("button").forEach(button 
   button.addEventListener('click', event => {
     const songId = button.getAttribute('data-song')
     button.disabled = true
-    fetch(`{% url "carillon:songs:play" 1234 %}`.replace("1234", songId), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ carillon_id: {{ default_carillon.id }} }),
-    })
-    .then(response => response.json())
+    postJson(`{% url "carillon:songs:play" 1234 %}`.replace("1234", songId), { carillon_id: defaultCarillon })
     .then(data => {
       if (!data.success) {
         document.getElementById('alert-placeholder').appendChild(
@@ -193,12 +188,7 @@ document.getElementById("songs-list").querySelectorAll("button").forEach(button 
 
 document.getElementById("volume-range").addEventListener('change', event => {
   const volume = parseInt(event.target.value)
-  fetch(`{% url "carillon:carillons:set_volume" 1234 %}`.replace("1234", {{ default_carillon.id }}), {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ volume: volume }),
-  })
-  .then(response => response.json())
+  postJson(`{% url "carillon:carillons:set_volume" 1234 %}`.replace("1234", defaultCarillon), { volume: volume })
   .then(data => {
     if (!data.success) {
       document.getElementById('alert-placeholder').appendChild(
@@ -209,11 +199,7 @@ document.getElementById("volume-range").addEventListener('change', event => {
 })
 
 document.getElementById("stop-button").addEventListener('click', event => {
-  fetch(`{% url "carillon:carillons:stop" 1234 %}`.replace("1234", {{ default_carillon.id }}), {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-  })
-  .then(response => response.json())
+  postJson(`{% url "carillon:carillons:stop" 1234 %}`.replace("1234", defaultCarillon))
   .then(data => {
     if (!data.success) {
       document.getElementById('alert-placeholder').appendChild(

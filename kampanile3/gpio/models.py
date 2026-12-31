@@ -91,7 +91,7 @@ class Input(models.Model):
 
     striker = models.ForeignKey(
         Striker,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         verbose_name=_("Striker"),
         related_name="+",
         blank=True,

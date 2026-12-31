@@ -33,4 +33,5 @@ jobs:
       - name: Run Tests
         run: |
           cd kampanile3
+          cp kampanile3/settings/local.example.py kampanile3/settings/local.py
           python manage.py test

@@ -1,11 +1,11 @@
 from datetime import date, datetime
-
-from django.test import TestCase
+from unittest.mock import patch
 
 from .. import build_condition
+from ..test import FrozenTimeTestCase
 
 
-class ConditionTestCase(TestCase):
+class ConditionTestCase(FrozenTimeTestCase):
     def test_build_invalid_type(self):
         self.assertRaises(ValueError, build_condition, {"type": "invalid"})
 
@@ -121,6 +121,8 @@ class ConditionTestCase(TestCase):
         data["modulo"] = 5
         data["remainder"] = -1
         self.assertFalse(build_condition(data).is_valid)
+        data["remainder"] = 5
+        self.assertFalse(build_condition(data).is_valid)
         data["remainder"] = 24
         self.assertFalse(build_condition(data).is_valid)
         data["remainder"] = "a"
@@ -169,6 +171,21 @@ class ConditionTestCase(TestCase):
         data["comparator"] = "lte"
         condition = build_condition(data)
         self.assertTrue(condition.is_met)
+
+    def test_february_29th(self):
+        data = {"type": "date", "day": 29, "month": 2, "comparator": "gt"}
+        self.assertTrue(build_condition(data).is_valid)
+        for today, expected in (
+            (date(2029, 2, 28), False),
+            (date(2029, 3, 1), True),
+            (date(2028, 2, 29), False),
+        ):
+            with (
+                self.subTest(today=today),
+                patch(f"{__package__}.date_condition.date", wraps=date) as mock,
+            ):
+                mock.today.return_value = today
+                self.assertEqual(build_condition(data).is_met, expected)
 
     def test_weekday_condition_is_met(self):
         today = date.today()

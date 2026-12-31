@@ -70,7 +70,7 @@ class StateSensors(Module):
             if not carillon:
                 return
             carillon.active = active
-            carillon.save()
+            carillon.save(update_fields=["active"])
             publish_state()
 
         self.active_switch = Switch(self.settings_for(info), on_change, retain=True)
@@ -91,14 +91,15 @@ class StateSensors(Module):
 
         def on_change(client: Client, userdata, message: MQTTMessage):
             try:
-                carillon = Carillon.get_default()
-                if not carillon:
-                    return
-                carillon.volume = int(message.payload.decode())
-                carillon.save()
-                self.volume_number.set_value(carillon.volume)
+                volume = int(message.payload.decode())
             except ValueError:
-                pass
+                return
+            carillon = Carillon.get_default()
+            if not carillon or not 0 <= volume <= 127:
+                return
+            carillon.volume = volume
+            carillon.save(update_fields=["volume"])
+            self.volume_number.set_value(volume)
 
         def publish_state(**kwargs):
             carillon = Carillon.get_default()

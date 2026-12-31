@@ -1,5 +1,5 @@
 {% extends "frontend/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block content %}
   {% url "carillon:songs:update" song.pk as url %}
@@ -53,68 +53,35 @@
 {% endblock %}
 
 {% block extra_body %}
-  <script>
-    document.getElementById('play-song-button').addEventListener('click', () => {
-      fetch(`{% url 'carillon:songs:play' song.pk %}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          carillon_id: document.getElementById('carillon-select').value
-        })
-      })
-      .then(response => response.json())
-      .then(data => {
-        const alert = document.createElement('div')
-        document.querySelector('.alert-placeholder').appendChild(alert)
-        alert.classList.add('alert', 'alert-dismissible', 'fade', 'show')
-        if (data.success) {
-          alert.classList.add('alert-success')
-          alert.innerHTML = "{% blocktranslate %}Song is playing successfully!{% endblocktranslate %}"
-          const bsAlert = new bootstrap.Alert(alert)
-          setTimeout(() => {
-            if (bsAlert) bsAlert.close();
-          }, 3000);
-        } else {
-          alert.classList.add('alert-danger')
-          alert.innerHTML = `
-            {% blocktranslate with error=data.error %}Error playing song: ${ data.error }{% endblocktranslate %}
-          `
-        }
-        alert.innerHTML += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
-      })
-    });
+{{ block.super }}
+<script src="{% static "frontend/alert_helper.js" %}"></script>
+<script src="{% static "frontend/post_json.js" %}"></script>
+<script>
+function showResult(data, success, error) {
+  document.querySelector('.alert-placeholder').appendChild(
+    data.success ? generateAlert(success, "success", 3000) : generateAlert(error, "danger")
+  )
+}
 
-    document.getElementById('stop-song-button').addEventListener('click', () => {
-      const carillonId = document.getElementById('carillon-select').value;
-      const url = '{% url 'carillon:carillons:stop' 1234 %}'.replace('1234', carillonId);
-      fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      })
-      .then(response => response.json())
-      .then(data => {
-        const alert = document.createElement('div')
-        document.querySelector('.alert-placeholder').appendChild(alert)
-        alert.classList.add('alert', 'alert-dismissible', 'fade', 'show')
-        if (data.success) {
-          alert.classList.add('alert-success')
-          alert.innerHTML = "{% blocktranslate %}Song stopped successfully!{% endblocktranslate %}"
-          const bsAlert = new bootstrap.Alert(alert)
-          setTimeout(() => {
-            if (bsAlert) bsAlert.close();
-          }, 3000);
-        } else {
-          alert.classList.add('alert-danger')
-          alert.innerHTML = `
-            {% blocktranslate with error=data.error %}Error stopping song: ${ data.error }{% endblocktranslate %}
-          `
-        }
-        alert.innerHTML += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
-      })
-    });
-  </script>
+document.getElementById('play-song-button').addEventListener('click', () => {
+  postJson(`{% url 'carillon:songs:play' song.pk %}`, {
+    carillon_id: document.getElementById('carillon-select').value
+  })
+  .then(data => showResult(
+    data,
+    "{% blocktranslate %}Song is playing successfully!{% endblocktranslate %}",
+    `{% blocktranslate %}Error playing song: ${ data.error }{% endblocktranslate %}`
+  ))
+});
+
+document.getElementById('stop-song-button').addEventListener('click', () => {
+  const carillonId = document.getElementById('carillon-select').value;
+  postJson(`{% url 'carillon:carillons:stop' 1234 %}`.replace('1234', carillonId))
+  .then(data => showResult(
+    data,
+    "{% blocktranslate %}Song stopped successfully!{% endblocktranslate %}",
+    `{% blocktranslate %}Error stopping song: ${ data.error }{% endblocktranslate %}`
+  ))
+});
+</script>
 {% endblock %}

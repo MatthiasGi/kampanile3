@@ -1,11 +1,10 @@
 from datetime import datetime
 
-from django.test import TestCase
-
 from .. import build_condition
+from ..test import FrozenTimeTestCase
 
 
-class ConditionTestCase(TestCase):
+class ConditionTestCase(FrozenTimeTestCase):
     def test_build_not_condition(self):
         data = {
             "type": "not",

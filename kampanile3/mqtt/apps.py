@@ -11,17 +11,13 @@ class MqttConfig(AppConfig):
     name = "mqtt"
 
     def ready(self):
-        if (
-            settings.RUNNING_SERVER
-            and settings.MQTT_HOST
-            and os.environ.get("RUN_MAIN") == "true"
-        ):
+        if settings.MQTT_HOST and os.environ.get("RUN_MAIN") == "true":
 
             def load():
                 time.sleep(3)  # Ensure that Django is fully started
 
-                from .lib import init_mqtt
+                from .lib import init_mqtt_thread
 
-                init_mqtt()
+                init_mqtt_thread()
 
             threading.Thread(target=load, daemon=True).start()

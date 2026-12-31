@@ -1,11 +1,15 @@
 """Publishes GPIO inputs, e.g. a doorbell, as event entities."""
 
+import logging
+
 from django.db.models.signals import post_delete, post_save
 from gpio.models import Input
 from gpio.signals import input_triggered
 
 from .event import Event, EventInfo
 from .module import Module
+
+logger = logging.getLogger(__name__)
 
 EVENT_TYPE = "press"
 
@@ -18,10 +22,10 @@ class GPIO(Module):
         # Django only keeps weak references by default, the receivers would be
         # lost immediately.
         input_triggered.connect(self._handle_input_triggered, weak=False)
-        post_save.connect(self._update_inputs, sender=Input, weak=False)
-        post_delete.connect(self._update_inputs, sender=Input, weak=False)
+        post_save.connect(self._handle_input_changed, sender=Input, weak=False)
+        post_delete.connect(self._handle_input_changed, sender=Input, weak=False)
 
-    def _update_inputs(self, **kwargs):
+    def _update_inputs(self):
         inputs = {input.pk: input for input in Input.objects.filter(active=True)}
 
         for pk in set(self._events) - set(inputs):
@@ -43,6 +47,13 @@ class GPIO(Module):
             elif self._events[pk]._entity != info:
                 self._events[pk]._entity = info
                 self._events[pk].write_config()
+
+    def _handle_input_changed(self, **kwargs):
+        try:
+            self._update_inputs()
+        except OSError:
+            # The input is saved and gets published with the next change
+            logger.exception("The inputs could not be published")
 
     def _handle_input_triggered(self, input: Input, **kwargs):
         if input.pk in self._events:

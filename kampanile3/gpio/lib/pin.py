@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta
+import time
 
 import digitalio
 from adafruit_debouncer import Debouncer
@@ -13,8 +13,7 @@ class Pin:
     def __init__(self, input: Input):
         self.input = input
         self.pin = digitalio.DigitalInOut(input.board_pin)
-        self.last_value = self.pin.value
-        self.next_trigger = None
+        self.last_trigger = float("-inf")
 
     def deinit(self):
         self.pin.deinit()
@@ -22,34 +21,26 @@ class Pin:
     def update_settings(self):
         self.input.refresh_from_db()
         self.pin.switch_to_input(pull=self.input.pull_setting)
-        if self.input.deadtime:
-            self.deadtime = self.input.deadtime
-        else:
-            self.deadtime = None
-            self.next_trigger = None
+        # Only valid after the pull resistor has been set
+        self.last_value = self.pin.value
         self.debouncer = Debouncer(self.pin) if self.input.debounce else None
 
     def trigger(self):
-        if self.deadtime is not None:
-            self.next_trigger = datetime.now() + timedelta(milliseconds=self.deadtime)
+        now = time.monotonic()
+        if now - self.last_trigger < self.input.deadtime / 1000:
+            return
+        self.last_trigger = now
         try:
+            # The striker and its carillon might have changed in the meantime
+            self.input.refresh_from_db()
             self.input.trigger()
         except Exception:
             # Otherwise the thread would die and no input would be monitored
             logger.exception("Input %s could not be triggered", self.input.pk)
 
-    @property
-    def deadtime_passed(self) -> bool:
-        if self.next_trigger is None:
-            return True
-        if self.next_trigger > datetime.now():
-            return False
-        self.next_trigger = None
-        return True
-
     def check(self):
-        if not self.deadtime_passed:
-            return
+        # Also during the deadtime, otherwise releasing a button would only be
+        # noticed afterwards and trigger again.
         if self.debouncer:
             self._check_debouncer()
         else:
