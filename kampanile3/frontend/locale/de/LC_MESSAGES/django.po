@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:37+0100\n"
+"POT-Creation-Date: 2026-12-31 09:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,19 +42,19 @@ msgstr "Stücke"
 msgid "GPIO-Inputs"
 msgstr "GPIO-Eingänge"
 
-#: frontend/templates/frontend/base.html:54
+#: frontend/templates/frontend/base.html:55
 msgid "Change password"
 msgstr "Passwort ändern"
 
-#: frontend/templates/frontend/base.html:61
+#: frontend/templates/frontend/base.html:63
 msgid "Administration"
 msgstr "Administration"
 
-#: frontend/templates/frontend/base.html:71
+#: frontend/templates/frontend/base.html:73
 msgid "Logout"
 msgstr "Logout"
 
-#: frontend/templates/frontend/base.html:85
+#: frontend/templates/frontend/base.html:87
 msgid "Back"
 msgstr "Zurück"
 

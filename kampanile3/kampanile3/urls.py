@@ -17,9 +17,11 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
+from frontend.authelia import AutheliaLogoutView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("accounts/logout/", AutheliaLogoutView.as_view(), name="logout"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("frontend.urls")),
     path("carillon/", include("carillon.urls")),

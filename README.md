@@ -56,6 +56,37 @@ entities appear in Home Assistant automatically. They become unavailable if
 Kampanile loses its connection. Each active GPIO input is published as an event
 entity; select its type, e.g. doorbell, in the settings of the input.
 
+### Authelia
+
+Optionally, users log in via [Authelia](https://www.authelia.com). A reverse
+proxy in front of Kampanile checks the login (forward auth) and reports the user
+in the headers `Remote-User` and `Remote-Groups`. Accounts are created on the
+first visit, the groups decide about the access:
+
+| Group              | Access                                       |
+| ------------------ | -------------------------------------------- |
+| `kampanile-users`  | Kampanile                                    |
+| `kampanile-admins` | Kampanile and the administration (`/admin/`) |
+
+Set in `kampanile3/settings/local.py`:
+
+```python
+ALLOWED_HOSTS = ["kampanile.local", "kampanile.example.org"]
+CSRF_TRUSTED_ORIGINS = ["https://kampanile.example.org"]
+AUTHELIA_URL = "https://auth.example.org"
+AUTHELIA_PROXY = "192.168.0.2"  # IP address of the reverse proxy
+```
+
+- The reverse proxy has to remove both headers from incoming requests and to
+  check all paths except `/static/`.
+- Kampanile accepts the headers from `AUTHELIA_PROXY` only. It relies on
+  `X-Real-IP`, which the Nginx in front of Gunicorn has to set to the address of
+  its client (`proxy_params` does so). Gunicorn must not be reachable directly.
+- An Authelia user with the name of a local account uses that account. The
+  groups then also decide about its administration rights.
+- Local accounts still work without the reverse proxy, e.g. if Authelia is not
+  available. Keep one with a name that does not exist in Authelia.
+
 ### User interface
 
 Use Bootstrap classes first and put custom styles into
